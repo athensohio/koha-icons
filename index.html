@@ -3,505 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koha 館藏類型遠端圖示服務 | Remote Icons CDN</title>
+  <title>館藏類型圖示庫 — 條列式管理介面</title>
   <style>
     :root {
-      --bg-page: #f8fafc;
-      --bg-card: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --preview-bg: #f1f5f9;
+      --border-color: #d8dee4;
+      --header-bg: #f6f8fa;
+      --preview-bg: #f3f4f6;
+      --text-main: #1f2328;
+      --text-muted: #59636e;
+      --primary: #253746;
+      --accent: #0969da;
+      --success: #1a7f37;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
       color: var(--text-main);
-      line-height: 1.6;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px;
     }
-
-    header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      color: #fff;
-      padding: 2.25rem 1.5rem;
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    header p {
-      color: #cbd5e1;
-      max-width: 640px;
-      margin: 0 auto 1.25rem;
-      font-size: 0.95rem;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .base-url-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #e2e8f0;
-    }
-
-    .btn-github-manage {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: #2563eb;
-      color: #fff;
-      text-decoration: none;
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: background 0.2s;
-    }
-
-    .btn-github-manage:hover { background: #1d4ed8; }
-
     .container {
-      max-width: 1120px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
     }
-
-    .guide-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.75rem;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .guide-bar strong { color: var(--text-main); }
-    .guide-bar code {
-      background: #f1f5f9;
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-      color: #0f172a;
-      font-size: 0.85rem;
-    }
-
-    .controls {
+    /* 頂部控制列：圖示套組選擇 + 搜尋 */
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 1.5rem;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
     }
-
-    .search-input {
-      flex: 1;
-      min-width: 240px;
-      max-width: 400px;
-      padding: 0.6rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-input:focus { border-color: var(--primary); }
-
-    .toggle-group {
+    .toolbar-group {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--text-muted);
+      gap: 10px;
     }
-
-    .btn-toggle {
-      padding: 0.45rem 0.85rem;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    select, input[type="search"] {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 14px;
+      border: 1px solid #c6cdd5;
+      border-radius: 4px;
+      background: #fff;
       color: var(--text-main);
     }
-
-    .btn-toggle.active {
-      background: #1e293b;
-      color: #fff;
-      border-color: #1e293b;
+    select:focus, input[type="search"]:focus {
+      outline: 2px solid rgba(9, 105, 218, 0.25);
+      border-color: var(--accent);
     }
+    /* 四欄條列式表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      vertical-align: middle;
+    }
+    th {
+      background: #ffffff;
+      font-weight: 600;
+      color: var(--text-main);
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    th:hover {
+      background: var(--header-bg);
+    }
+    .sort-icon {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      color: #8c959f;
+    }
+    th.sorted-asc .sort-icon::after { content: "▲"; color: var(--success); }
+    th.sorted-desc .sort-icon::after { content: "▼"; color: var(--success); }
+    th:not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "▲▼"; opacity: 0.45; }
 
-    .status-banner {
+    /* 第 1 欄：照片 */
+    td.col-photo {
+      width: 76px;
       text-align: center;
-      padding: 2.5rem 1rem;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      margin-bottom: 1.5rem;
+      background: var(--preview-bg);
+      padding: 8px;
     }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.06);
-    }
-
-    .preview-area {
-      height: 116px;
-      background-color: var(--preview-bg);
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      transition: background-color 0.2s;
-      border-bottom: 1px solid var(--border);
     }
-
-    .preview-area.dark-mode { background-color: #1e293b; }
-
-    .preview-area img {
-      width: 56px;
-      height: 56px;
-      object-fit: contain;
-    }
-
-    .badge-code {
-      position: absolute;
-      top: 0.65rem;
-      left: 0.65rem;
-      background: rgba(15, 23, 42, 0.8);
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .badge-ext {
-      position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
-      background: #e2e8f0;
-      color: #475569;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.7rem;
-      padding: 0.1rem 0.4rem;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-
-    .card-body {
-      padding: 1rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .item-title {
-      font-weight: 600;
-      font-size: 1rem;
-      color: var(--text-main);
-      word-break: break-all;
-    }
-
-    .url-preview {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      background: #f8fafc;
-      padding: 0.35rem 0.5rem;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-copy {
-      width: 100%;
-      padding: 0.55rem;
-      background-color: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.875rem;
+    /* 第 2 欄：說明 */
+    td.col-desc {
+      font-size: 15px;
       font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s;
     }
-
-    .btn-copy:hover { background-color: var(--primary-hover); }
-    .btn-copy.copied { background-color: var(--success); }
-
-    footer {
-      text-align: center;
-      padding: 1.5rem;
+    .sub-key {
+      display: block;
+      font-size: 12px;
       color: var(--text-muted);
-      font-size: 0.85rem;
-      border-top: 1px solid var(--border);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    /* 第 3 欄：檔案格式 */
+    td.col-format {
+      width: 135px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #eef2f6;
+      color: var(--primary);
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+    }
+    /* 第 4 欄：複製圖片網址 */
+    td.col-action {
+      width: 185px;
+      text-align: center;
+    }
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #c6cdd5;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy:hover {
+      background: var(--header-bg);
+      border-color: var(--primary);
+    }
+    .btn-copy.copied {
+      color: #ffffff;
+      background: var(--success);
+      border-color: var(--success);
+    }
+    tbody tr:hover td:not(.col-photo) {
+      background: #fafbfc;
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <h1>Koha 館藏類型遠端圖示服務</h1>
-    <p>自動同步 GitHub 儲存庫圖示並透過 Cloudflare Pages 全球 CDN 加速分發（零費用架構）。</p>
-    <div class="header-actions">
-      <div class="base-url-box">
-        <span>CDN 根網址：</span>
-        <strong id="baseUrlDisplay">載入中...</strong>
+  <div class="container">
+    <!-- 頂部工具列：選擇不同圖示套組 -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label for="iconSetSelect">圖示套組：</label>
+        <select id="iconSetSelect">
+          <option value="frameless_40" selected>套組一：簡約無框滿版（40×40）</option>
+          <option value="framed_40">套組二：簡約單框版（40×40）</option>
+          <option value="mono_40">套組三：經典深藍單色版（40×40）</option>
+        </select>
       </div>
-      <a id="githubUploadLink" href="#" target="_blank" rel="noopener" class="btn-github-manage">
-        前往 GitHub 上傳 / 管理圖示 &rarr;
-      </a>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="guide-bar">
-      <strong>線上管理與命名規則（免改程式碼）：</strong><br />
-      1. 點擊上方「前往 GitHub 上傳 / 管理圖示」，將圖檔（<code>.svg</code>、<code>.png</code>、<code>.webp</code>）拖曳上傳至 <code>v1/icons/</code> 資料夾，約 30 秒內自動生效。<br />
-      2. <strong>檔名技巧</strong>：若檔名命名為 <code>BK__一般圖書.svg</code>（中間兩個底線），網頁會自動辨識代碼為 <strong>BK</strong>、顯示名稱為 <strong>一般圖書</strong>；若直接命名為 <code>book.svg</code> 亦可使用。
-    </div>
-
-    <div class="controls">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-input"
-        placeholder="搜尋館藏名稱、Koha 代碼或檔名..."
-      />
-      <div class="toggle-group">
-        <span>預覽底色：</span>
-        <button type="button" id="btnLight" class="btn-toggle active">淺色底</button>
-        <button type="button" id="btnDark" class="btn-toggle">深色底</button>
+      <div class="toolbar-group">
+        <input type="search" id="searchInput" placeholder="搜尋館藏類型..." />
       </div>
     </div>
 
-    <div id="statusBanner" class="status-banner">正在從 GitHub 讀取圖示清單...</div>
-    <div id="iconGrid" class="grid"></div>
-  </main>
-
-  <footer>
-    Hosted on Cloudflare Pages &bull; Managed via GitHub Repository &bull; 預留 <code>/v1/covers/</code> 供未來擴充
-  </footer>
+    <!-- 四欄條列式表格 -->
+    <table>
+      <thead>
+        <tr>
+          <th style="width:76px; text-align:center;" data-sort="id">照片<span class="sort-icon"></span></th>
+          <th class="sorted-asc" data-sort="name">說明<span class="sort-icon"></span></th>
+          <th style="width:135px; text-align:center;" data-sort="format">檔案格式<span class="sort-icon"></span></th>
+          <th style="width:185px; text-align:center;">複製圖片網址</th>
+        </tr>
+      </thead>
+      <tbody id="iconTableBody"></tbody>
+    </table>
+  </div>
 
   <script>
-    /**
-     * ==========================================
-     * 【交接設定區：請修改為你的 GitHub 帳號與儲存庫】
-     * ==========================================
-     */
-    const GITHUB_OWNER = "athensohio";     // 例如: "ming-lib"
-    const GITHUB_REPO  = "koha-icons";         // 你的儲存庫名稱
-    const ICON_DIR     = "v1/icons";           // 圖示存放路徑 (勿加前後斜線)
+    const ICON_DATA = [
+      {
+        id: "map",
+        name: "地圖",
+        file: "map.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M3 10.5L14 7V33.5L3 37V10.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 7L26 10.5V37L14 33.5V7Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M26 10.5L37 7V33.5L26 37V10.5Z" fill="#82B5AF" fill-opacity="0.45" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 28L11 22.5L17.5 25L22.5 19" stroke="#7B98AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5"/><path d="M27.5 4C23.6 4 20.5 7.1 20.5 11C20.5 16.2 27.5 23.5 27.5 23.5C27.5 23.5 34.5 16.2 34.5 11C34.5 7.1 31.4 4 27.5 4Z" fill="#E8BE67" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><circle cx="27.5" cy="11" r="2.6" fill="#FFFFFF" stroke="#253746" stroke-width="1.5"/></svg>`
+      },
+      {
+        id: "music",
+        name: "音樂",
+        file: "music.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M6.5 21V18.5C6.5 11 12.5 5 20 5C27.5 5 33.5 11 33.5 18.5V21" stroke="#253746" stroke-width="2.2" stroke-linecap="round"/><rect x="4" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><rect x="30.5" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><circle cx="15.5" cy="31" r="3.4" fill="#E8BE67" stroke="#253746" stroke-width="1.7"/><circle cx="25" cy="29" r="3.4" fill="#82B5AF" stroke="#253746" stroke-width="1.7"/><path d="M18.5 31V16.5L28 14.5V29" stroke="#253746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: "reference",
+        name: "參考書",
+        file: "reference_book.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M3 8.5C3 7.2 10 6 20 8.5V31.5C10 29 3 30.2 3 31.5V8.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M37 8.5C37 7.2 30 6 20 8.5V31.5C30 29 37 30.2 37 31.5V8.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7.5V16.5L10.5 14.5L13 16.5V7.5" fill="#E8BE67" stroke="#253746" stroke-width="1.5" stroke-linejoin="round"/><line x1="7.5" y1="21" x2="15.5" y2="21" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="7.5" y1="25" x2="15.5" y2="25" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="26.5" cy="21" r="7" fill="#82B5AF" fill-opacity="0.45" stroke="#253746" stroke-width="1.9"/><line x1="31.6" y1="26.1" x2="37" y2="31.5" stroke="#E8BE67" stroke-width="3.6" stroke-linecap="round"/><line x1="31.6" y1="26.1" x2="37" y2="31.5" stroke="#253746" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "mixed",
+        name: "混搭資料",
+        file: "mixed_materials.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M4 13C4 11.6 5.1 10.5 6.5 10.5H16L19 13.5H33.5C34.9 13.5 36 14.6 36 16V33.5C36 34.9 34.9 36 33.5 36H6.5C5.1 36 4 34.9 4 33.5V13Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="8" y="5" width="13" height="15" rx="1.5" fill="#FFFFFF" stroke="#253746" stroke-width="1.7"/><line x1="11" y1="9.5" x2="18" y2="9.5" stroke="#253746" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="13" x2="16" y2="13" stroke="#253746" stroke-width="1.5" stroke-linecap="round"/><circle cx="26.5" cy="12.5" r="7.5" fill="#82B5AF" stroke="#253746" stroke-width="1.7"/><circle cx="26.5" cy="12.5" r="2.2" fill="#FFFFFF" stroke="#253746" stroke-width="1.4"/><path d="M4 18.5H36V33.5C36 34.9 34.9 36 33.5 36H6.5C5.1 36 4 34.9 4 33.5V18.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="14.5" y="22.5" width="11" height="9" rx="1.8" fill="#E8BE67" stroke="#253746" stroke-width="1.5"/><path d="M18.8 25L22.3 27L18.8 29V25Z" fill="#253746"/></svg>`
+      },
+      {
+        id: "av",
+        name: "視聽資料",
+        file: "audiovisual.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="20.5" y="5.5" width="15" height="27.5" rx="1.8" fill="#DCE7EE" stroke="#253746" stroke-width="1.8"/><rect x="23.5" y="9.5" width="9" height="7" rx="0.8" fill="#82B5AF" stroke="#253746" stroke-width="1.4"/><circle cx="16.5" cy="21" r="12" fill="#FFFFFF" stroke="#253746" stroke-width="1.9"/><path d="M16.5 9A12 12 0 0 1 27.5 17L16.5 21Z" fill="#82B5AF" fill-opacity="0.6"/><path d="M16.5 33A12 12 0 0 1 5.5 25L16.5 21Z" fill="#7B98AD" fill-opacity="0.5"/><circle cx="16.5" cy="21" r="3.4" fill="#DCE7EE" stroke="#253746" stroke-width="1.7"/><circle cx="30.5" cy="29.5" r="6.5" fill="#E8BE67" stroke="#253746" stroke-width="1.7"/><path d="M29 26.8L33.5 29.5L29 32.2V26.8Z" fill="#253746"/></svg>`
+      },
+      {
+        id: "serial",
+        name: "期刊",
+        file: "periodicals.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M7 6.5L29 3.5V33L7 36V6.5Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="9.5" y="6.5" width="23.5" height="29.5" rx="1.5" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="13.5" y="10.5" width="15.5" height="4.2" rx="0.8" fill="#7B98AD" stroke="#253746" stroke-width="1.4"/><rect x="13.5" y="17.5" width="15.5" height="8.5" rx="1" fill="#E8BE67" stroke="#253746" stroke-width="1.5"/><line x1="13.5" y1="29.5" x2="22.5" y2="29.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><line x1="13.5" y1="32.8" x2="28.5" y2="32.8" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "computer_file",
+        name: "電腦檔案",
+        file: "computer_file.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M8 4.5C8 3.7 8.7 3 9.5 3H24L32 11V35.5C32 36.3 31.3 37 30.5 37H9.5C8.7 37 8 36.3 8 35.5V4.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 3V11H32L24 3Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="12" y="14.5" width="16" height="5.5" rx="1" fill="#82B5AF" stroke="#253746" stroke-width="1.5"/><path d="M16.5 16L14.8 17.25L16.5 18.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.5 16L25.2 17.25L23.5 18.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="20.6" y1="15.7" x2="19.4" y2="18.8" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="12" y1="24.5" x2="28" y2="24.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><line x1="12" y1="28.5" x2="22" y2="28.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><rect x="12" y="31.8" width="10" height="2.4" rx="1.2" fill="#E8BE67"/></svg>`
+      },
+      {
+        id: "book",
+        name: "圖書",
+        file: "book.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="3" y="6" width="21" height="6.5" rx="1.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="5" y="12.5" width="19" height="6.5" rx="1.5" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="19" width="21" height="6.5" rx="1.5" fill="#E8BE67" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 34.5V20C16 18.8 20.5 17.5 26.5 17.5V32C20.5 32 16 33.3 16 34.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M37 34.5V20C37 18.8 32.5 17.5 26.5 17.5V32C32.5 32 37 33.3 37 34.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 17.8V25L32 23.5L34 25V18.2" fill="#E8BE67" stroke="#253746" stroke-width="1.4" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: "bound_periodical",
+        name: "合訂期刊",
+        file: "bound_periodical.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="3.5" y="4.5" width="10" height="31" rx="1.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="3.5" y1="10" x2="13.5" y2="10" stroke="#E8BE67" stroke-width="2.2"/><line x1="3.5" y1="30" x2="13.5" y2="30" stroke="#E8BE67" stroke-width="2.2"/><rect x="7.3" y="15.5" width="2.4" height="9" rx="0.8" fill="#FFFFFF"/><rect x="13.5" y="4.5" width="10" height="31" rx="1.5" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="13.5" y1="10" x2="23.5" y2="10" stroke="#E8BE67" stroke-width="2.2"/><line x1="13.5" y1="30" x2="23.5" y2="30" stroke="#E8BE67" stroke-width="2.2"/><rect x="17.3" y="15.5" width="2.4" height="9" rx="0.8" fill="#FFFFFF"/><rect x="24.5" y="6" width="9.5" height="29.5" rx="1.5" transform="rotate(-7 29 20)" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="23.8" y1="11.2" x2="33" y2="10.1" stroke="#253746" stroke-width="1.8"/><line x1="25.8" y1="29.8" x2="35" y2="28.7" stroke="#253746" stroke-width="1.8"/></svg>`
+      },
+      {
+        id: "score",
+        name: "樂譜",
+        file: "music_score.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="6" y="4" width="28" height="32" rx="2" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="4" width="5.5" height="32" rx="1.2" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><line x1="15" y1="11.5" x2="30.5" y2="11.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="17" x2="30.5" y2="17" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="22.5" x2="30.5" y2="22.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="28" x2="30.5" y2="28" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><circle cx="18.2" cy="26.5" r="2.8" fill="#E8BE67" stroke="#253746" stroke-width="1.6"/><circle cx="26.8" cy="24.5" r="2.8" fill="#E8BE67" stroke="#253746" stroke-width="1.6"/><path d="M20.6 26.5V14.5L29.2 12.5V24.5" stroke="#253746" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: "ebook",
+        name: "電子書",
+        file: "ebook.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="7.5" y="3" width="25" height="34" rx="3.2" fill="#7B98AD" stroke="#253746" stroke-width="1.9"/><rect x="11" y="6.8" width="18" height="24.5" rx="1.2" fill="#FFFFFF" stroke="#253746" stroke-width="1.6"/><path d="M23 6.8V13.2L24.8 11.8L26.6 13.2V6.8" fill="#E8BE67" stroke="#253746" stroke-width="1.3" stroke-linejoin="round"/><line x1="14.2" y1="13.5" x2="20" y2="13.5" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="18" x2="25.8" y2="18" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="22" x2="25.8" y2="22" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="26" x2="22" y2="26" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="34.2" r="1.4" fill="#FFFFFF"/></svg>`
+      },
+      {
+        id: "thesis",
+        name: "論文",
+        file: "thesis.svg",
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="8.5" y="14" width="23" height="22.5" rx="2" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="8.5" y="14" width="5" height="22.5" rx="1.2" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><line x1="17.5" y1="23" x2="27" y2="23" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="17.5" y1="27.5" x2="25" y2="27.5" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="25.5" cy="31.5" r="2.4" fill="#E8BE67" stroke="#253746" stroke-width="1.4"/><path d="M5 10.5L20 4L35 10.5L20 17L5 10.5Z" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 13.8V17.5C12.5 19.2 15.8 20.5 20 20.5C24.2 20.5 27.5 19.2 27.5 17.5V13.8" fill="#7B98AD" stroke="#253746" stroke-width="1.7" stroke-linejoin="round"/><path d="M32.5 11.6V18" stroke="#E8BE67" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      }
+    ];
 
-    // 支援顯示的圖片副檔名
-    const ALLOWED_EXTS = [".svg", ".png", ".webp", ".jpg", ".jpeg", ".gif"];
-
-    const origin = window.location.origin === "null" || window.location.protocol === "file:"
-      ? "https://your-project.pages.dev"
-      : window.location.origin;
-
-    const fullIconBaseUrl = `${origin}/${ICON_DIR}/`;
-    document.getElementById("baseUrlDisplay").textContent = fullIconBaseUrl;
-
-    // 設定右上角「前往 GitHub 上傳」按鈕連結
-    const githubFolderUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/tree/main/${ICON_DIR}`;
-    document.getElementById("githubUploadLink").href = githubFolderUrl;
-
-    const gridEl = document.getElementById("iconGrid");
-    const statusBanner = document.getElementById("statusBanner");
+    const tbody = document.getElementById("iconTableBody");
+    const setSelect = document.getElementById("iconSetSelect");
     const searchInput = document.getElementById("searchInput");
 
-    let loadedIcons = [];
-    let isDarkPreview = false;
-
-    // 解析檔名：支援 "BK__一般圖書.svg" 或 "book.svg"
-    function parseFilename(filename) {
-      const dotIndex = filename.lastIndexOf(".");
-      const baseName = dotIndex !== -1 ? filename.slice(0, dotIndex) : filename;
-      const ext = dotIndex !== -1 ? filename.slice(dotIndex + 1) : "";
-
-      if (baseName.includes("__")) {
-        const [code, label] = baseName.split("__");
-        return {
-          code: code.toUpperCase(),
-          title: label || code,
-          ext
-        };
+    function renderSvgBySet(rawSvg, setKey) {
+      if (setKey === "framed_40") {
+        const inner = rawSvg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="1.5" y="1.5" width="37" height="37" rx="6" fill="#FFFFFF" stroke="#253746" stroke-width="1.6"/>
+          <g transform="translate(5,5) scale(0.75)">${inner}</g>
+        </svg>`;
       }
-      return {
-        code: baseName.toUpperCase(),
-        title: baseName,
-        ext
-      };
+      if (setKey === "mono_40") {
+        return rawSvg
+          .replace(/fill="#(7B98AD|82B5AF|E8BE67|DCE7EE)"/g, 'fill="#E8EEF3"')
+          .replace(/stroke="#(7B98AD|82B5AF|E8BE67)"/g, 'stroke="#253746"');
+      }
+      return rawSvg;
     }
 
-    // 從 GitHub API 自動讀取資料夾內容
-    async function fetchIconsFromGitHub() {
-      if (GITHUB_OWNER === "你的GitHub帳號") {
-        statusBanner.innerHTML = `
-          <strong>尚未設定 GitHub 帳號資訊</strong><br/>
-          請編輯 <code>index.html</code> 中的 <code>GITHUB_OWNER</code> 與 <code>GITHUB_REPO</code>，推送至 GitHub 後即可自動載入圖示！
+    function renderTable() {
+      const setKey = setSelect.value;
+      const keyword = searchInput.value.trim().toLowerCase();
+      tbody.innerHTML = "";
+
+      ICON_DATA.filter(item =>
+        item.name.toLowerCase().includes(keyword) || item.file.toLowerCase().includes(keyword)
+      ).forEach(item => {
+        const svgMarkup = renderSvgBySet(item.svg, setKey);
+        const imageUrl = `https://your-cdn.example.com/icons/${setKey}/${item.file}`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-photo"><div class="icon-box">${svgMarkup}</div></td>
+          <td class="col-desc">${item.name}<span class="sub-key">${item.file}</span></td>
+          <td class="col-format"><span class="badge">SVG (40×40)</span></td>
+          <td class="col-action">
+            <button class="btn-copy" type="button" data-url="${imageUrl}">
+              📋 複製圖片網址
+            </button>
+          </td>
         `;
-        return;
-      }
-
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ICON_DIR}`;
-
-      try {
-        const res = await fetch(apiUrl);
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}（請確認儲存庫為 Public，且 ${ICON_DIR} 資料夾已建立）`);
-        }
-
-        const files = await res.json();
-        loadedIcons = files
-          .filter(file => file.type === "file" && ALLOWED_EXTS.some(ext => file.name.toLowerCase().endsWith(ext)))
-          .map(file => {
-            const parsed = parseFilename(file.name);
-            return {
-              filename: file.name,
-              code: parsed.code,
-              title: parsed.title,
-              ext: parsed.ext
-            };
-          });
-
-        if (loadedIcons.length === 0) {
-          statusBanner.innerHTML = `資料夾 <code>${ICON_DIR}/</code> 目前沒有圖片，請點擊上方「前往 GitHub 上傳 / 管理圖示」新增圖檔。`;
-        } else {
-          statusBanner.style.display = "none";
-          renderCards();
-        }
-      } catch (err) {
-        statusBanner.innerHTML = `無法讀取 GitHub 圖示清單：${err.message}`;
-      }
-    }
-
-    function renderCards(filterText = "") {
-      const keyword = filterText.trim().toLowerCase();
-      gridEl.innerHTML = "";
-
-      const filtered = loadedIcons.filter(item =>
-        item.title.toLowerCase().includes(keyword) ||
-        item.code.toLowerCase().includes(keyword) ||
-        item.filename.toLowerCase().includes(keyword)
-      );
-
-      if (filtered.length === 0) {
-        gridEl.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#64748b; padding:2rem;">找不到符合「${filterText}」的圖示。</p>`;
-        return;
-      }
-
-      filtered.forEach(item => {
-        // 使用 encodeURIComponent 確保檔名包含中文字時，複製的網址也能在 Koha 正常載入
-        const encodedFilename = encodeURIComponent(item.filename);
-        const fullUrl = `${origin}/${ICON_DIR}/${encodedFilename}`;
-        const localSrc = `./${ICON_DIR}/${encodedFilename}`;
-
-        const card = document.createElement("div");
-        card.className = "card";
-
-        card.innerHTML = `
-          <div class="preview-area ${isDarkPreview ? "dark-mode" : ""}">
-            <span class="badge-code">${item.code}</span>
-            <span class="badge-ext">${item.ext}</span>
-            <img src="${localSrc}" alt="${item.title}" loading="lazy" />
-          </div>
-          <div class="card-body">
-            <div class="item-title">${item.title}</div>
-            <div class="url-preview" title="${decodeURIComponent(fullUrl)}">${decodeURIComponent(fullUrl)}</div>
-            <button type="button" class="btn-copy">複製圖片網址</button>
-          </div>
-        `;
-
-        const copyBtn = card.querySelector(".btn-copy");
-        copyBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(fullUrl);
-            const originalText = copyBtn.textContent;
-            copyBtn.textContent = "✓ 已複製網址！";
-            copyBtn.classList.add("copied");
-            setTimeout(() => {
-              copyBtn.textContent = originalText;
-              copyBtn.classList.remove("copied");
-            }, 1800);
-          } catch (err) {
-            alert("複製失敗，請手動複製：\n" + fullUrl);
-          }
-        });
-
-        gridEl.appendChild(card);
+        tbody.appendChild(tr);
       });
     }
 
-    searchInput.addEventListener("input", (e) => renderCards(e.target.value));
-
-    const btnLight = document.getElementById("btnLight");
-    const btnDark = document.getElementById("btnDark");
-
-    btnLight.addEventListener("click", () => {
-      isDarkPreview = false;
-      btnLight.classList.add("active");
-      btnDark.classList.remove("active");
-      document.querySelectorAll(".preview-area").forEach(el => el.classList.remove("dark-mode"));
+    tbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".btn-copy");
+      if (!btn) return;
+      const url = btn.getAttribute("data-url");
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      const orig = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = "✓ 已複製網址";
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = orig;
+      }, 1500);
     });
 
-    btnDark.addEventListener("click", () => {
-      isDarkPreview = true;
-      btnDark.classList.add("active");
-      btnLight.classList.remove("active");
-      document.querySelectorAll(".preview-area").forEach(el => el.classList.add("dark-mode"));
-    });
-
-    fetchIconsFromGitHub();
+    setSelect.addEventListener("change", renderTable);
+    searchInput.addEventListener("input", renderTable);
+    renderTable();
   </script>
 </body>
 </html>
