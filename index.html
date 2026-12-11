@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>館藏類型圖示庫 — 條列式管理介面</title>
+  <title>Koha 館藏類型圖示庫</title>
   <style>
     :root {
       --border-color: #d8dee4;
@@ -24,10 +24,9 @@
       padding: 24px;
     }
     .container {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
     }
-    /* 頂部控制列：圖示套組選擇 + 搜尋 */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -63,7 +62,6 @@
       outline: 2px solid rgba(9, 105, 218, 0.25);
       border-color: var(--accent);
     }
-    /* 四欄條列式表格 */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -83,7 +81,10 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    th:hover {
+    th.no-sort {
+      cursor: default;
+    }
+    th:not(.no-sort):hover {
       background: var(--header-bg);
     }
     .sort-icon {
@@ -94,24 +95,20 @@
     }
     th.sorted-asc .sort-icon::after { content: "▲"; color: var(--success); }
     th.sorted-desc .sort-icon::after { content: "▼"; color: var(--success); }
-    th:not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "▲▼"; opacity: 0.45; }
+    th:not(.no-sort):not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "▲▼"; opacity: 0.45; }
 
-    /* 第 1 欄：照片 */
     td.col-photo {
       width: 76px;
       text-align: center;
       background: var(--preview-bg);
       padding: 8px;
     }
-    .icon-box {
+    .icon-img {
       width: 40px;
       height: 40px;
+      display: block;
       margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
-    /* 第 2 欄：說明 */
     td.col-desc {
       font-size: 15px;
       font-weight: 500;
@@ -122,8 +119,8 @@
       color: var(--text-muted);
       font-weight: 400;
       margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    /* 第 3 欄：檔案格式 */
     td.col-format {
       width: 135px;
       text-align: center;
@@ -138,7 +135,6 @@
       border: 1px solid #d0d7de;
       border-radius: 4px;
     }
-    /* 第 4 欄：複製圖片網址 */
     td.col-action {
       width: 185px;
       text-align: center;
@@ -146,6 +142,7 @@
     .btn-copy {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 6px 12px;
       font-size: 13px;
@@ -173,7 +170,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- 頂部工具列：選擇不同圖示套組 -->
     <div class="toolbar">
       <div class="toolbar-group">
         <label for="iconSetSelect">圖示套組：</label>
@@ -184,18 +180,17 @@
         </select>
       </div>
       <div class="toolbar-group">
-        <input type="search" id="searchInput" placeholder="搜尋館藏類型..." />
+        <input type="search" id="searchInput" placeholder="搜尋館藏類型或檔名..." />
       </div>
     </div>
 
-    <!-- 四欄條列式表格 -->
     <table>
       <thead>
         <tr>
-          <th style="width:76px; text-align:center;" data-sort="id">照片<span class="sort-icon"></span></th>
+          <th class="no-sort" style="width:76px; text-align:center;">照片</th>
           <th class="sorted-asc" data-sort="name">說明<span class="sort-icon"></span></th>
           <th style="width:135px; text-align:center;" data-sort="format">檔案格式<span class="sort-icon"></span></th>
-          <th style="width:185px; text-align:center;">複製圖片網址</th>
+          <th class="no-sort" style="width:185px; text-align:center;">複製圖片網址</th>
         </tr>
       </thead>
       <tbody id="iconTableBody"></tbody>
@@ -203,126 +198,92 @@
   </div>
 
   <script>
-    const ICON_DATA = [
-      {
-        id: "map",
-        name: "地圖",
-        file: "map.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M3 10.5L14 7V33.5L3 37V10.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 7L26 10.5V37L14 33.5V7Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M26 10.5L37 7V33.5L26 37V10.5Z" fill="#82B5AF" fill-opacity="0.45" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 28L11 22.5L17.5 25L22.5 19" stroke="#7B98AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5"/><path d="M27.5 4C23.6 4 20.5 7.1 20.5 11C20.5 16.2 27.5 23.5 27.5 23.5C27.5 23.5 34.5 16.2 34.5 11C34.5 7.1 31.4 4 27.5 4Z" fill="#E8BE67" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><circle cx="27.5" cy="11" r="2.6" fill="#FFFFFF" stroke="#253746" stroke-width="1.5"/></svg>`
-      },
-      {
-        id: "music",
-        name: "音樂",
-        file: "music.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M6.5 21V18.5C6.5 11 12.5 5 20 5C27.5 5 33.5 11 33.5 18.5V21" stroke="#253746" stroke-width="2.2" stroke-linecap="round"/><rect x="4" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><rect x="30.5" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><circle cx="15.5" cy="31" r="3.4" fill="#E8BE67" stroke="#253746" stroke-width="1.7"/><circle cx="25" cy="29" r="3.4" fill="#82B5AF" stroke="#253746" stroke-width="1.7"/><path d="M18.5 31V16.5L28 14.5V29" stroke="#253746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-      },
-      {
-        id: "reference",
-        name: "參考書",
-        file: "reference_book.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M3 8.5C3 7.2 10 6 20 8.5V31.5C10 29 3 30.2 3 31.5V8.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M37 8.5C37 7.2 30 6 20 8.5V31.5C30 29 37 30.2 37 31.5V8.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7.5V16.5L10.5 14.5L13 16.5V7.5" fill="#E8BE67" stroke="#253746" stroke-width="1.5" stroke-linejoin="round"/><line x1="7.5" y1="21" x2="15.5" y2="21" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="7.5" y1="25" x2="15.5" y2="25" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="26.5" cy="21" r="7" fill="#82B5AF" fill-opacity="0.45" stroke="#253746" stroke-width="1.9"/><line x1="31.6" y1="26.1" x2="37" y2="31.5" stroke="#E8BE67" stroke-width="3.6" stroke-linecap="round"/><line x1="31.6" y1="26.1" x2="37" y2="31.5" stroke="#253746" stroke-width="1.8" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: "mixed",
-        name: "混搭資料",
-        file: "mixed_materials.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M4 13C4 11.6 5.1 10.5 6.5 10.5H16L19 13.5H33.5C34.9 13.5 36 14.6 36 16V33.5C36 34.9 34.9 36 33.5 36H6.5C5.1 36 4 34.9 4 33.5V13Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="8" y="5" width="13" height="15" rx="1.5" fill="#FFFFFF" stroke="#253746" stroke-width="1.7"/><line x1="11" y1="9.5" x2="18" y2="9.5" stroke="#253746" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="13" x2="16" y2="13" stroke="#253746" stroke-width="1.5" stroke-linecap="round"/><circle cx="26.5" cy="12.5" r="7.5" fill="#82B5AF" stroke="#253746" stroke-width="1.7"/><circle cx="26.5" cy="12.5" r="2.2" fill="#FFFFFF" stroke="#253746" stroke-width="1.4"/><path d="M4 18.5H36V33.5C36 34.9 34.9 36 33.5 36H6.5C5.1 36 4 34.9 4 33.5V18.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="14.5" y="22.5" width="11" height="9" rx="1.8" fill="#E8BE67" stroke="#253746" stroke-width="1.5"/><path d="M18.8 25L22.3 27L18.8 29V25Z" fill="#253746"/></svg>`
-      },
-      {
-        id: "av",
-        name: "視聽資料",
-        file: "audiovisual.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="20.5" y="5.5" width="15" height="27.5" rx="1.8" fill="#DCE7EE" stroke="#253746" stroke-width="1.8"/><rect x="23.5" y="9.5" width="9" height="7" rx="0.8" fill="#82B5AF" stroke="#253746" stroke-width="1.4"/><circle cx="16.5" cy="21" r="12" fill="#FFFFFF" stroke="#253746" stroke-width="1.9"/><path d="M16.5 9A12 12 0 0 1 27.5 17L16.5 21Z" fill="#82B5AF" fill-opacity="0.6"/><path d="M16.5 33A12 12 0 0 1 5.5 25L16.5 21Z" fill="#7B98AD" fill-opacity="0.5"/><circle cx="16.5" cy="21" r="3.4" fill="#DCE7EE" stroke="#253746" stroke-width="1.7"/><circle cx="30.5" cy="29.5" r="6.5" fill="#E8BE67" stroke="#253746" stroke-width="1.7"/><path d="M29 26.8L33.5 29.5L29 32.2V26.8Z" fill="#253746"/></svg>`
-      },
-      {
-        id: "serial",
-        name: "期刊",
-        file: "periodicals.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M7 6.5L29 3.5V33L7 36V6.5Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="9.5" y="6.5" width="23.5" height="29.5" rx="1.5" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="13.5" y="10.5" width="15.5" height="4.2" rx="0.8" fill="#7B98AD" stroke="#253746" stroke-width="1.4"/><rect x="13.5" y="17.5" width="15.5" height="8.5" rx="1" fill="#E8BE67" stroke="#253746" stroke-width="1.5"/><line x1="13.5" y1="29.5" x2="22.5" y2="29.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><line x1="13.5" y1="32.8" x2="28.5" y2="32.8" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: "computer_file",
-        name: "電腦檔案",
-        file: "computer_file.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M8 4.5C8 3.7 8.7 3 9.5 3H24L32 11V35.5C32 36.3 31.3 37 30.5 37H9.5C8.7 37 8 36.3 8 35.5V4.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 3V11H32L24 3Z" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="12" y="14.5" width="16" height="5.5" rx="1" fill="#82B5AF" stroke="#253746" stroke-width="1.5"/><path d="M16.5 16L14.8 17.25L16.5 18.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.5 16L25.2 17.25L23.5 18.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="20.6" y1="15.7" x2="19.4" y2="18.8" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="12" y1="24.5" x2="28" y2="24.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><line x1="12" y1="28.5" x2="22" y2="28.5" stroke="#253746" stroke-width="1.7" stroke-linecap="round"/><rect x="12" y="31.8" width="10" height="2.4" rx="1.2" fill="#E8BE67"/></svg>`
-      },
-      {
-        id: "book",
-        name: "圖書",
-        file: "book.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="3" y="6" width="21" height="6.5" rx="1.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="5" y="12.5" width="19" height="6.5" rx="1.5" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="19" width="21" height="6.5" rx="1.5" fill="#E8BE67" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 34.5V20C16 18.8 20.5 17.5 26.5 17.5V32C20.5 32 16 33.3 16 34.5Z" fill="#FFFFFF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M37 34.5V20C37 18.8 32.5 17.5 26.5 17.5V32C32.5 32 37 33.3 37 34.5Z" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 17.8V25L32 23.5L34 25V18.2" fill="#E8BE67" stroke="#253746" stroke-width="1.4" stroke-linejoin="round"/></svg>`
-      },
-      {
-        id: "bound_periodical",
-        name: "合訂期刊",
-        file: "bound_periodical.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="3.5" y="4.5" width="10" height="31" rx="1.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="3.5" y1="10" x2="13.5" y2="10" stroke="#E8BE67" stroke-width="2.2"/><line x1="3.5" y1="30" x2="13.5" y2="30" stroke="#E8BE67" stroke-width="2.2"/><rect x="7.3" y="15.5" width="2.4" height="9" rx="0.8" fill="#FFFFFF"/><rect x="13.5" y="4.5" width="10" height="31" rx="1.5" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="13.5" y1="10" x2="23.5" y2="10" stroke="#E8BE67" stroke-width="2.2"/><line x1="13.5" y1="30" x2="23.5" y2="30" stroke="#E8BE67" stroke-width="2.2"/><rect x="17.3" y="15.5" width="2.4" height="9" rx="0.8" fill="#FFFFFF"/><rect x="24.5" y="6" width="9.5" height="29.5" rx="1.5" transform="rotate(-7 29 20)" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><line x1="23.8" y1="11.2" x2="33" y2="10.1" stroke="#253746" stroke-width="1.8"/><line x1="25.8" y1="29.8" x2="35" y2="28.7" stroke="#253746" stroke-width="1.8"/></svg>`
-      },
-      {
-        id: "score",
-        name: "樂譜",
-        file: "music_score.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="6" y="4" width="28" height="32" rx="2" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="4" width="5.5" height="32" rx="1.2" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><line x1="15" y1="11.5" x2="30.5" y2="11.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="17" x2="30.5" y2="17" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="22.5" x2="30.5" y2="22.5" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><line x1="15" y1="28" x2="30.5" y2="28" stroke="#253746" stroke-width="1.4" stroke-linecap="round"/><circle cx="18.2" cy="26.5" r="2.8" fill="#E8BE67" stroke="#253746" stroke-width="1.6"/><circle cx="26.8" cy="24.5" r="2.8" fill="#E8BE67" stroke="#253746" stroke-width="1.6"/><path d="M20.6 26.5V14.5L29.2 12.5V24.5" stroke="#253746" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-      },
-      {
-        id: "ebook",
-        name: "電子書",
-        file: "ebook.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="7.5" y="3" width="25" height="34" rx="3.2" fill="#7B98AD" stroke="#253746" stroke-width="1.9"/><rect x="11" y="6.8" width="18" height="24.5" rx="1.2" fill="#FFFFFF" stroke="#253746" stroke-width="1.6"/><path d="M23 6.8V13.2L24.8 11.8L26.6 13.2V6.8" fill="#E8BE67" stroke="#253746" stroke-width="1.3" stroke-linejoin="round"/><line x1="14.2" y1="13.5" x2="20" y2="13.5" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="18" x2="25.8" y2="18" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="22" x2="25.8" y2="22" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="14.2" y1="26" x2="22" y2="26" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="34.2" r="1.4" fill="#FFFFFF"/></svg>`
-      },
-      {
-        id: "thesis",
-        name: "論文",
-        file: "thesis.svg",
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="8.5" y="14" width="23" height="22.5" rx="2" fill="#DCE7EE" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><rect x="8.5" y="14" width="5" height="22.5" rx="1.2" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/><line x1="17.5" y1="23" x2="27" y2="23" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><line x1="17.5" y1="27.5" x2="25" y2="27.5" stroke="#253746" stroke-width="1.6" stroke-linecap="round"/><circle cx="25.5" cy="31.5" r="2.4" fill="#E8BE67" stroke="#253746" stroke-width="1.4"/><path d="M5 10.5L20 4L35 10.5L20 17L5 10.5Z" fill="#82B5AF" stroke="#253746" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 13.8V17.5C12.5 19.2 15.8 20.5 20 20.5C24.2 20.5 27.5 19.2 27.5 17.5V13.8" fill="#7B98AD" stroke="#253746" stroke-width="1.7" stroke-linejoin="round"/><path d="M32.5 11.6V18" stroke="#E8BE67" stroke-width="2.2" stroke-linecap="round"/></svg>`
-      }
+    const ICON_ITEMS = [
+      { name: "地圖", file: "map.svg" },
+      { name: "音樂", file: "music.svg" },
+      { name: "參考書", file: "reference_book.svg" },
+      { name: "混搭資料", file: "mixed_materials.svg" },
+      { name: "視聽資料", file: "audiovisual.svg" },
+      { name: "期刊", file: "periodicals.svg" },
+      { name: "電腦檔案", file: "computer_file.svg" },
+      { name: "圖書", file: "book.svg" },
+      { name: "合訂期刊", file: "bound_periodical.svg" },
+      { name: "樂譜", file: "music_score.svg" },
+      { name: "電子書", file: "ebook.svg" },
+      { name: "論文", file: "thesis.svg" }
     ];
+
+    let sortField = "name";
+    let sortAsc = true;
 
     const tbody = document.getElementById("iconTableBody");
     const setSelect = document.getElementById("iconSetSelect");
     const searchInput = document.getElementById("searchInput");
 
-    function renderSvgBySet(rawSvg, setKey) {
-      if (setKey === "framed_40") {
-        const inner = rawSvg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-          <rect x="1.5" y="1.5" width="37" height="37" rx="6" fill="#FFFFFF" stroke="#253746" stroke-width="1.6"/>
-          <g transform="translate(5,5) scale(0.75)">${inner}</g>
-        </svg>`;
+    function getBaseUrl() {
+      if (window.location.origin === "null" || window.location.protocol === "file:") {
+        return ".";
       }
-      if (setKey === "mono_40") {
-        return rawSvg
-          .replace(/fill="#(7B98AD|82B5AF|E8BE67|DCE7EE)"/g, 'fill="#E8EEF3"')
-          .replace(/stroke="#(7B98AD|82B5AF|E8BE67)"/g, 'stroke="#253746"');
-      }
-      return rawSvg;
+      const dirPath = window.location.pathname.replace(/\/[^/]*$/, "");
+      return `${window.location.origin}${dirPath}`;
     }
 
     function renderTable() {
       const setKey = setSelect.value;
       const keyword = searchInput.value.trim().toLowerCase();
-      tbody.innerHTML = "";
+      const baseUrl = getBaseUrl();
 
-      ICON_DATA.filter(item =>
+      const filtered = ICON_ITEMS.filter(item =>
         item.name.toLowerCase().includes(keyword) || item.file.toLowerCase().includes(keyword)
-      ).forEach(item => {
-        const svgMarkup = renderSvgBySet(item.svg, setKey);
-        const imageUrl = `https://your-cdn.example.com/icons/${setKey}/${item.file}`;
+      ).sort((a, b) => {
+        if (sortField === "format") return 0;
+        const cmp = a.name.localeCompare(b.name, "zh-Hant");
+        return sortAsc ? cmp : -cmp;
+      });
+
+      tbody.innerHTML = "";
+      filtered.forEach(item => {
+        const relPath = `${setKey}/${item.file}`;
+        const fullUrl = baseUrl === "." ? relPath : `${baseUrl}/${relPath}`;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="col-photo"><div class="icon-box">${svgMarkup}</div></td>
-          <td class="col-desc">${item.name}<span class="sub-key">${item.file}</span></td>
-          <td class="col-format"><span class="badge">SVG (40×40)</span></td>
+          <td class="col-photo">
+            <img class="icon-img" src="${relPath}" alt="${item.name}" width="40" height="40" />
+          </td>
+          <td class="col-desc">
+            ${item.name}
+            <span class="sub-key">${relPath}</span>
+          </td>
+          <td class="col-format">
+            <span class="badge">SVG (40×40)</span>
+          </td>
           <td class="col-action">
-            <button class="btn-copy" type="button" data-url="${imageUrl}">
-              📋 複製圖片網址
+            <button class="btn-copy" type="button" data-url="${fullUrl}">
+              複製圖片網址
             </button>
           </td>
         `;
         tbody.appendChild(tr);
       });
     }
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const field = th.getAttribute("data-sort");
+        if (sortField === field) {
+          sortAsc = !sortAsc;
+        } else {
+          sortField = field;
+          sortAsc = true;
+        }
+        document.querySelectorAll("th[data-sort]").forEach(el => {
+          el.classList.remove("sorted-asc", "sorted-desc");
+        });
+        th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
+        renderTable();
+      });
+    });
 
     tbody.addEventListener("click", async (e) => {
       const btn = e.target.closest(".btn-copy");
@@ -338,12 +299,12 @@
         document.execCommand("copy");
         document.body.removeChild(ta);
       }
-      const orig = btn.innerHTML;
+      const orig = btn.textContent;
       btn.classList.add("copied");
-      btn.innerHTML = "✓ 已複製網址";
+      btn.textContent = "✓ 已複製網址";
       setTimeout(() => {
         btn.classList.remove("copied");
-        btn.innerHTML = orig;
+        btn.textContent = orig;
       }, 1500);
     });
 
