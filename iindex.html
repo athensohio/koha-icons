@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koha 館藏類型遠端圖示服務 | Remote Icons CDN</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --preview-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #fff;
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: #cbd5e1;
+      max-width: 640px;
+      margin: 0 auto 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .base-url-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #e2e8f0;
+    }
+
+    .btn-github-manage {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .btn-github-manage:hover { background: #1d4ed8; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .guide-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .guide-bar strong { color: var(--text-main); }
+    .guide-bar code {
+      background: #f1f5f9;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      color: #0f172a;
+      font-size: 0.85rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      max-width: 400px;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .btn-toggle {
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .btn-toggle.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .status-banner {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.06);
+    }
+
+    .preview-area {
+      height: 116px;
+      background-color: var(--preview-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background-color 0.2s;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-area.dark-mode { background-color: #1e293b; }
+
+    .preview-area img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .badge-code {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .badge-ext {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      background: #e2e8f0;
+      color: #475569;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .url-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-copy {
+      width: 100%;
+      padding: 0.55rem;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-copy:hover { background-color: var(--primary-hover); }
+    .btn-copy.copied { background-color: var(--success); }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Koha 館藏類型遠端圖示服務</h1>
+    <p>自動同步 GitHub 儲存庫圖示並透過 Cloudflare Pages 全球 CDN 加速分發（零費用架構）。</p>
+    <div class="header-actions">
+      <div class="base-url-box">
+        <span>CDN 根網址：</span>
+        <strong id="baseUrlDisplay">載入中...</strong>
+      </div>
+      <a id="githubUploadLink" href="#" target="_blank" rel="noopener" class="btn-github-manage">
+        前往 GitHub 上傳 / 管理圖示 &rarr;
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="guide-bar">
+      <strong>線上管理與命名規則（免改程式碼）：</strong><br />
+      1. 點擊上方「前往 GitHub 上傳 / 管理圖示」，將圖檔（<code>.svg</code>、<code>.png</code>、<code>.webp</code>）拖曳上傳至 <code>v1/icons/</code> 資料夾，約 30 秒內自動生效。<br />
+      2. <strong>檔名技巧</strong>：若檔名命名為 <code>BK__一般圖書.svg</code>（中間兩個底線），網頁會自動辨識代碼為 <strong>BK</strong>、顯示名稱為 <strong>一般圖書</strong>；若直接命名為 <code>book.svg</code> 亦可使用。
+    </div>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="搜尋館藏名稱、Koha 代碼或檔名..."
+      />
+      <div class="toggle-group">
+        <span>預覽底色：</span>
+        <button type="button" id="btnLight" class="btn-toggle active">淺色底</button>
+        <button type="button" id="btnDark" class="btn-toggle">深色底</button>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner">正在從 GitHub 讀取圖示清單...</div>
+    <div id="iconGrid" class="grid"></div>
+  </main>
+
+  <footer>
+    Hosted on Cloudflare Pages &bull; Managed via GitHub Repository &bull; 預留 <code>/v1/covers/</code> 供未來擴充
+  </footer>
+
+  <script>
+    /**
+     * ==========================================
+     * 【交接設定區：請修改為你的 GitHub 帳號與儲存庫】
+     * ==========================================
+     */
+    const GITHUB_OWNER = "你的GitHub帳號";     // 例如: "ming-lib"
+    const GITHUB_REPO  = "koha-icons";         // 你的儲存庫名稱
+    const ICON_DIR     = "v1/icons";           // 圖示存放路徑 (勿加前後斜線)
+
+    // 支援顯示的圖片副檔名
+    const ALLOWED_EXTS = [".svg", ".png", ".webp", ".jpg", ".jpeg", ".gif"];
+
+    const origin = window.location.origin === "null" || window.location.protocol === "file:"
+      ? "https://your-project.pages.dev"
+      : window.location.origin;
+
+    const fullIconBaseUrl = `${origin}/${ICON_DIR}/`;
+    document.getElementById("baseUrlDisplay").textContent = fullIconBaseUrl;
+
+    // 設定右上角「前往 GitHub 上傳」按鈕連結
+    const githubFolderUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/tree/main/${ICON_DIR}`;
+    document.getElementById("githubUploadLink").href = githubFolderUrl;
+
+    const gridEl = document.getElementById("iconGrid");
+    const statusBanner = document.getElementById("statusBanner");
+    const searchInput = document.getElementById("searchInput");
+
+    let loadedIcons = [];
+    let isDarkPreview = false;
+
+    // 解析檔名：支援 "BK__一般圖書.svg" 或 "book.svg"
+    function parseFilename(filename) {
+      const dotIndex = filename.lastIndexOf(".");
+      const baseName = dotIndex !== -1 ? filename.slice(0, dotIndex) : filename;
+      const ext = dotIndex !== -1 ? filename.slice(dotIndex + 1) : "";
+
+      if (baseName.includes("__")) {
+        const [code, label] = baseName.split("__");
+        return {
+          code: code.toUpperCase(),
+          title: label || code,
+          ext
+        };
+      }
+      return {
+        code: baseName.toUpperCase(),
+        title: baseName,
+        ext
+      };
+    }
+
+    // 從 GitHub API 自動讀取資料夾內容
+    async function fetchIconsFromGitHub() {
+      if (GITHUB_OWNER === "你的GitHub帳號") {
+        statusBanner.innerHTML = `
+          <strong>尚未設定 GitHub 帳號資訊</strong><br/>
+          請編輯 <code>index.html</code> 中的 <code>GITHUB_OWNER</code> 與 <code>GITHUB_REPO</code>，推送至 GitHub 後即可自動載入圖示！
+        `;
+        return;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ICON_DIR}`;
+
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}（請確認儲存庫為 Public，且 ${ICON_DIR} 資料夾已建立）`);
+        }
+
+        const files = await res.json();
+        loadedIcons = files
+          .filter(file => file.type === "file" && ALLOWED_EXTS.some(ext => file.name.toLowerCase().endsWith(ext)))
+          .map(file => {
+            const parsed = parseFilename(file.name);
+            return {
+              filename: file.name,
+              code: parsed.code,
+              title: parsed.title,
+              ext: parsed.ext
+            };
+          });
+
+        if (loadedIcons.length === 0) {
+          statusBanner.innerHTML = `資料夾 <code>${ICON_DIR}/</code> 目前沒有圖片，請點擊上方「前往 GitHub 上傳 / 管理圖示」新增圖檔。`;
+        } else {
+          statusBanner.style.display = "none";
+          renderCards();
+        }
+      } catch (err) {
+        statusBanner.innerHTML = `無法讀取 GitHub 圖示清單：${err.message}`;
+      }
+    }
+
+    function renderCards(filterText = "") {
+      const keyword = filterText.trim().toLowerCase();
+      gridEl.innerHTML = "";
+
+      const filtered = loadedIcons.filter(item =>
+        item.title.toLowerCase().includes(keyword) ||
+        item.code.toLowerCase().includes(keyword) ||
+        item.filename.toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#64748b; padding:2rem;">找不到符合「${filterText}」的圖示。</p>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        // 使用 encodeURIComponent 確保檔名包含中文字時，複製的網址也能在 Koha 正常載入
+        const encodedFilename = encodeURIComponent(item.filename);
+        const fullUrl = `${origin}/${ICON_DIR}/${encodedFilename}`;
+        const localSrc = `./${ICON_DIR}/${encodedFilename}`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="preview-area ${isDarkPreview ? "dark-mode" : ""}">
+            <span class="badge-code">${item.code}</span>
+            <span class="badge-ext">${item.ext}</span>
+            <img src="${localSrc}" alt="${item.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div class="item-title">${item.title}</div>
+            <div class="url-preview" title="${decodeURIComponent(fullUrl)}">${decodeURIComponent(fullUrl)}</div>
+            <button type="button" class="btn-copy">複製圖片網址</button>
+          </div>
+        `;
+
+        const copyBtn = card.querySelector(".btn-copy");
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = "✓ 已複製網址！";
+            copyBtn.classList.add("copied");
+            setTimeout(() => {
+              copyBtn.textContent = originalText;
+              copyBtn.classList.remove("copied");
+            }, 1800);
+          } catch (err) {
+            alert("複製失敗，請手動複製：\n" + fullUrl);
+          }
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => renderCards(e.target.value));
+
+    const btnLight = document.getElementById("btnLight");
+    const btnDark = document.getElementById("btnDark");
+
+    btnLight.addEventListener("click", () => {
+      isDarkPreview = false;
+      btnLight.classList.add("active");
+      btnDark.classList.remove("active");
+      document.querySelectorAll(".preview-area").forEach(el => el.classList.remove("dark-mode"));
+    });
+
+    btnDark.addEventListener("click", () => {
+      isDarkPreview = true;
+      btnDark.classList.add("active");
+      btnLight.classList.remove("active");
+      document.querySelectorAll(".preview-area").forEach(el => el.classList.add("dark-mode"));
+    });
+
+    fetchIconsFromGitHub();
+  </script>
+</body>
+</html>
