@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <!-- Headphones + Beamed eighth notes -->
+  <path d="M6.5 21V18.5C6.5 11 12.5 5 20 5C27.5 5 33.5 11 33.5 18.5V21" stroke="#253746" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="4" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/>
+  <rect x="30.5" y="19" width="5.5" height="11" rx="2.5" fill="#7B98AD" stroke="#253746" stroke-width="1.8"/>
+  <!-- Musical note in center -->
+  <circle cx="15.5" cy="31" r="3.4" fill="#E8BE67" stroke="#253746" stroke-width="1.7"/>
+  <circle cx="25" cy="29" r="3.4" fill="#82B5AF" stroke="#253746" stroke-width="1.7"/>
+  <path d="M18.5 31V16.5L28 14.5V29" stroke="#253746" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
