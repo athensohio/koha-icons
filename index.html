@@ -1,1196 +1,317 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NMC｜機讀格式轉換服務</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koha 館藏類型圖示庫</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; }
+    :root {
+      --border-color: #d8dee4;
+      --header-bg: #f6f8fa;
+      --preview-bg: #f3f4f6;
+      --text-main: #1f2328;
+      --text-muted: #59636e;
+      --primary: #253746;
+      --accent: #0969da;
+      --success: #1a7f37;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f5f7fa; color: #1d2939; line-height: 1.65; }
-    main { max-width: 1160px; margin: 32px auto; padding: 0 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.85rem; }
-    .subtitle { color: #536477; margin: 0 0 14px; }
-    .panel { background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; padding: 22px; margin-bottom: 22px; }
-    label, legend { font-weight: 650; }
-    .editors { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
-    .label-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    textarea { display: block; width: 100%; min-height: 440px; margin: 10px 0 12px; padding: 14px; border: 1px solid #aebcca; border-radius: 8px; font: 0.94rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; white-space: pre; }
-    #holdings_text { min-height: 115px; margin-top: 6px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button { background: #194b87; border: 0; border-radius: 8px; padding: 10px 18px; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
-    button:hover { background: #113b6b; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .secondary-button { background: #edf3fa; color: #194b87; border: 1px solid #b7c9df; padding: 8px 12px; font-size: .88rem; }
-    .clean-button { background: #fef2f2; color: #b42318; border: 1px solid #fecaca; padding: 8px 12px; font-size: .88rem; }
-    .stash-button { background: #0f766e; }
-    .danger-button { background: #fef2f2; color: #b42318; border: 1px solid #fecaca; padding: 6px 12px; font-size: .85rem; }
-    .import-button { background: #f0fdf4; color: #166534; border: 1px solid #86efac; padding: 6px 12px; font-size: .85rem; border-radius: 6px; }
-    .tiny-button { background: #fff; color: #194b87; border: 1px solid #b7c9df; padding: 4px 10px; font-size: .82rem; border-radius: 6px; }
-    .tiny-danger { color: #b42318; border-color: #fecaca; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    select, input[type="search"] {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 14px;
+      border: 1px solid #c6cdd5;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text-main);
+    }
+    select:focus, input[type="search"]:focus {
+      outline: 2px solid rgba(9, 105, 218, 0.25);
+      border-color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      vertical-align: middle;
+    }
+    th {
+      background: #ffffff;
+      font-weight: 600;
+      color: var(--text-main);
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    th.no-sort {
+      cursor: default;
+    }
+    th:not(.no-sort):hover {
+      background: var(--header-bg);
+    }
+    .sort-icon {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      color: #8c959f;
+    }
+    th.sorted-asc .sort-icon::after { content: "▲"; color: var(--success); }
+    th.sorted-desc .sort-icon::after { content: "▼"; color: var(--success); }
+    th:not(.no-sort):not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "▲▼"; opacity: 0.45; }
 
-    /* 編目輔助參考連結列 */
-    .ref-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: .88rem; color: #0c4a6e; }
-    .ref-bar a { color: #0369a1; font-weight: 650; text-decoration: none; background: #fff; border: 1px solid #93c5fd; padding: 4px 11px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; }
-    .ref-bar a:hover { background: #e0f2fe; border-color: #0284c7; }
-
-    /* 四格漫畫折疊區 */
-    .comic-details { background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; }
-    .comic-details summary { font-weight: 700; color: #194b87; cursor: pointer; font-size: 1.02rem; list-style: none; display: flex; align-items: center; justify-content: space-between; }
-    .comic-details summary::-webkit-details-marker { display: none; }
-    .comic-wrap { margin-top: 14px; text-align: center; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .comic-wrap img { max-width: 100%; max-height: 680px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-
-    /* CAN 四角號碼作者號查詢區塊 */
-    .can-box { margin: 8px 0 6px; padding: 11px 13px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; font-size: .87rem; color: #0c4a6e; }
-    .can-title { font-weight: 700; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .can-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-    .can-field { display: flex; flex-direction: column; gap: 2px; }
-    .can-field label { font-size: .78rem; font-weight: 600; color: #0369a1; }
-    .can-field input, .can-field select { padding: 5px 8px; border: 1px solid #93c5fd; border-radius: 5px; font-size: .85rem; background: #fff; font-family: inherit; }
-    .can-btn { background: #0369a1; color: #fff; border: 0; padding: 6px 12px; font-size: .85rem; border-radius: 6px; font-weight: 650; }
-    .can-btn:hover { background: #075985; }
-    .can-manual-row { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #7dd3fc; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .can-manual-row input { width: 84px; padding: 4px 7px; border: 1px solid #93c5fd; border-radius: 4px; font-size: .85rem; }
-    .can-note { margin: 6px 0 0; font-size: .8rem; color: #475569; line-height: 1.45; }
-    .can-msg { margin: 6px 0 0; font-size: .85rem; font-weight: 600; }
-    .can-msg a { color: #0369a1; text-decoration: underline; }
-
-    /* 942/952 欄位產生器樣式 */
-    .gen-box { background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 8px; padding: 12px 14px; margin: 8px 0 12px; }
-    .gen-section-title { font-size: .88rem; font-weight: 700; color: #194b87; margin: 0 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
-    .gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .gen-grid label { font-size: .82rem; font-weight: 600; display: block; margin-bottom: 2px; color: #334155; }
-    .gen-grid input, .gen-grid select, .extra-row input, .extra-row select { width: 100%; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: .88rem; font-family: inherit; }
-    .extra-adder { display: flex; gap: 6px; margin-top: 6px; }
-    .extra-adder select { flex: 1; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: .86rem; }
-    .extra-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .extra-row { display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 6px; align-items: center; }
-    .extra-label { font-size: .82rem; font-weight: 600; color: #475569; }
-
-    .rule-bar { margin: 8px 0 4px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .9rem; color: #78350f; }
-    .rule-btn { background: #b45309; color: #fff; padding: 5px 11px; font-size: .84rem; border-radius: 6px; }
-    .rule-btn-alt { background: #fff; color: #92400e; border: 1px solid #f59e0b; padding: 5px 10px; font-size: .84rem; border-radius: 6px; }
-    .hint { margin: 4px 0 8px; color: #536477; font-size: .86rem; }
-    .status { min-height: 1.4em; color: #166534; font-size: .92rem; margin: 8px 0 0; font-weight: 700; }
-    .error-status { color: #b42318; font-weight: 600; margin-top: 10px; }
-    .examples-box { margin-top: 12px; background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 8px; padding: 12px; }
-    .example-item { margin-bottom: 10px; }
-    .example-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: .84rem; color: #536477; }
-    .example-code { margin: 0; padding: 7px 8px; background: #fff; border: 1px solid #e4e7ec; border-radius: 6px; font: 0.84rem/1.4 ui-monospace, monospace; overflow-x: auto; user-select: all; }
-    .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .badge { background: #0f766e; color: #fff; font-size: .85rem; padding: 2px 10px; border-radius: 999px; }
-    .batch-empty { padding: 18px; text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; color: #536477; }
-    .batch-list { list-style: none; padding: 0; margin: 0 0 14px; border: 1px solid #dbe2ea; border-radius: 8px; max-height: 280px; overflow-y: auto; }
-    .batch-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #e4e7ec; }
-    .batch-item:last-child { border-bottom: none; }
-    .batch-export-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 12px; border-top: 1px solid #e4e7ec; }
-    .help h2 { font-size: 1.15rem; margin-top: 0; }
-    .help h3 { font-size: 1.02rem; color: #194b87; margin: 16px 0 8px; }
-    .help ul { margin: 6px 0 12px; padding-left: 20px; }
-    .help li { margin-bottom: 6px; }
-    .usage-stats { margin-top: 20px; padding: 18px; text-align: center; color: #536477; background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; }
-    .usage-stats h2 { margin: 0 0 10px; font-size: 1rem; color: #1d2939; }
-    .usage-numbers { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 36px; }
-    .usage-numbers p { margin: 0; }
-    .usage-numbers strong { color: #194b87; font-size: 1.25rem; }
-    @media (max-width: 860px) { .editors { grid-template-columns: 1fr; } }
+    td.col-photo {
+      width: 76px;
+      text-align: center;
+      background: var(--preview-bg);
+      padding: 8px;
+    }
+    .icon-img {
+      width: 40px;
+      height: 40px;
+      display: block;
+      margin: 0 auto;
+    }
+    td.col-desc {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .sub-key {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    td.col-format {
+      width: 135px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #eef2f6;
+      color: var(--primary);
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+    }
+    td.col-action {
+      width: 185px;
+      text-align: center;
+    }
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #c6cdd5;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy:hover {
+      background: var(--header-bg);
+      border-color: var(--primary);
+    }
+    .btn-copy.copied {
+      color: #ffffff;
+      background: var(--success);
+      border-color: var(--success);
+    }
+    tbody tr:hover td:not(.col-photo) {
+      background: #fafbfc;
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>NMC｜機讀格式轉換服務</h1>
-    <p class="subtitle">支援貼上圖書館書目查詢系統的「顯示書目機讀格式」（開頭為 <code>leader</code>、<code>LDR</code> 或 <code>000</code> 皆可），或匯入單筆 <strong>MRC / ISO</strong> 檔案，即時轉為 MRK 編修並匯出。</p>
-
-    <!-- 編目輔助參考連結列 -->
-    <div class="ref-bar">
-      <span>🔗 <strong>編目輔助查詢參考：</strong></span>
-      <a href="https://catsmart.ncl.edu.tw" target="_blank" rel="noopener">國家圖書館「智慧主題編目規範查詢及分析推薦系統」 ↗</a>
-      <a href="https://catapp.ncl.edu.tw/five/" target="_blank" rel="noopener">國家圖書館「首尾五筆著者號查詢系統」 ↗</a>
-      <a href="https://4corners.libservice.tw" target="_blank" rel="noopener">CAN 四角號碼作者號輔助查詢 ↗</a>
+  <div class="container">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label for="iconSetSelect">圖示套組：</label>
+        <select id="iconSetSelect">
+          <option value="frameless_40" selected>套組一：簡約無框滿版（40×40）</option>
+          <option value="framed_40">套組二：簡約單框版（40×40）</option>
+          <option value="mono_40">套組三：經典深藍單色版（40×40）</option>
+        </select>
+      </div>
+      封閉式Koha系統不適用!
+      <div class="toolbar-group">
+        <input type="search" id="searchInput" placeholder="搜尋館藏類型或檔名..." />
+      </div>
     </div>
 
-    <!-- 四格漫畫使用簡介（預設收合，點擊此列可展開／收合） -->
-    <details class="comic-details">
-      <summary>
-        <span>📖 四格漫畫使用簡述（點擊此列可收合／展開操作圖解）</span>
-        <span style="font-size:.85rem; color:#536477; font-weight:normal;">四步驟輕鬆產出帶館藏段 MRC 檔</span>
-      </summary>
-      <div class="comic-wrap">
-        <a href="nmc_guide.jpg" target="_blank" title="點擊開啟原尺寸大圖">
-          <img src="nmc_guide.jpg" alt="機讀格式轉換服務四格漫畫使用簡述">
-        </a>
-        <p style="margin:8px 0 0; font-size:.84rem; color:#536477;">（提示：點擊漫畫圖片可於新分頁檢視原尺寸大圖）</p>
-      </div>
-    </details>
-
-    <section class="panel">
-      <div class="editors">
-        <!-- 左側：書目文字編輯區 -->
-        <div>
-          <div class="label-bar">
-            <label for="source_text">書目文字編輯區（MarcEdit MRK 格式）</label>
-            <div>
-              <input type="file" id="mrc_file_input" accept=".mrc,.iso,.marc,application/marc" hidden>
-              <button type="button" class="import-button" id="import_mrc_btn">📂 匯入單筆 MRC / ISO</button>
-            </div>
-          </div>
-
-          <!-- 編目規則偵測列 -->
-          <div class="rule-bar">
-            <span id="rule_msg">編目規則（AACR2 / RDA）：請貼入書目，或直接點擊右側按鈕轉換</span>
-            <div class="btn-row">
-              <button type="button" class="rule-btn" id="btn_to_rda_zh">轉為 RDA（中文）</button>
-              <button type="button" class="rule-btn-alt" id="btn_to_rda_en">轉為 RDA（英文）</button>
-              <button type="button" class="rule-btn-alt" id="btn_to_aacr2">轉為 AACR2</button>
-            </div>
-          </div>
-
-          <!-- CAN 四角號碼作者號查詢列（對接 /api/author-number） -->
-          <div class="can-box">
-            <div class="can-title">
-              <span>🔢 四角號碼作者號查詢（CAN v0.4.0 → 帶入 <code>084$b</code>）</span>
-              <a href="https://4corners.libservice.tw" target="_blank" rel="noopener" style="font-size:.8rem; color:#0369a1; font-weight:normal;">開啟 CAN 查詢服務網頁 ↗</a>
-            </div>
-            <div class="can-grid">
-              <div class="can-field">
-                <label for="can_author_name">個人作者姓名</label>
-                <input type="text" id="can_author_name" maxlength="64" placeholder="自動帶入 100$a" style="width:140px;">
-              </div>
-              <div class="can-field">
-                <label for="can_name_mode">取碼模式</label>
-                <select id="can_name_mode">
-                  <option value="surname" selected>區分姓氏及名字</option>
-                  <option value="whole_name">全名取碼（譯名）</option>
-                </select>
-              </div>
-              <div class="can-field">
-                <label for="can_surname_len">姓氏長度</label>
-                <input type="number" id="can_surname_len" min="1" max="63" value="1" style="width:62px;" title="單姓填1、複姓填2、三字姓填3">
-              </div>
-              <div class="can-field">
-                <label for="can_strategy">長姓名策略</label>
-                <select id="can_strategy">
-                  <option value="first_four" selected>前四字取碼</option>
-                  <option value="surname_given">姓2碼＋名2碼</option>
-                </select>
-              </div>
-              <button type="button" class="can-btn" id="btn_fetch_can">取得四角號碼作者號</button>
-            </div>
-            <div class="can-manual-row">
-              <span style="font-size:.82rem; font-weight:600;">人工輸入 084$b：</span>
-              <input type="text" id="can_manual_code" maxlength="4" placeholder="4碼數字">
-              <button type="button" class="tiny-button" id="btn_apply_manual_can">套用至 084$b</button>
-              <span style="font-size:.79rem; color:#536477;">（僅自動抓 100$a；不自動覆蓋既有 084$b；僅產出 4 碼作者號）</span>
-            </div>
-            <p class="can-msg" id="can_status"></p>
-          </div>
-
-          <textarea id="source_text" spellcheck="false" placeholder="=LDR  01086cam a2200277Ii 4500&#10;=001  991019234029709688&#10;=008  ..."></textarea>
-          <div class="btn-row">
-            <button class="secondary-button" id="format_mrk_btn" type="button">整理為 MRK 格式</button>
-            <button class="clean-button" id="strip_001_btn" type="button">🗑️ 移除 001 / 003（防撞號）</button>
-            <button class="clean-button" id="strip_9xx_btn" type="button">🧹 清除來源 9XX</button>
-            <button class="secondary-button" id="clear_source_btn" type="button">清空重貼</button>
-          </div>
-          <p class="status" id="source_status">⏳ 正在載入程式...</p>
-        </div>
-
-        <!-- 右側：942 / 952 欄位填空產生器 ＋ 暫存區 ＋ 範例 -->
-        <div>
-          <label>館藏欄位快速填空（942 / 952）</label>
-          <div class="gen-box">
-            <p class="gen-section-title">1. 書目館藏類型（942 欄位）</p>
-            <div class="gen-grid">
-              <div>
-                <label for="f942_2">分類法代碼 (942$2)</label>
-                <select id="f942_2">
-                  <option value="ccl" selected>ccl - 中文圖書分類法</option>
-                  <option value="bcs">bcs - 佛教圖書分類法</option>
-                  <option value="ddc">ddc - 杜威十進分類法</option>
-                  <option value="lcc">lcc - 美國國會圖書館分類法</option>
-                  <option value="nlm">nlm - 美國醫學圖書館分類法</option>
-                  <option value="z">z - 其他分類法</option>
-                </select>
-              </div>
-              <div>
-                <label for="f942_c">館藏類型 (942$c)</label>
-                <input type="text" id="f942_c" value="BK" placeholder="例：BK">
-              </div>
-            </div>
-
-            <p class="gen-section-title">2. 館藏複本必要欄位（952 欄位）</p>
-            <div class="gen-grid">
-              <div>
-                <label for="f952_a">擁有館代碼 (952$a)</label>
-                <input type="text" id="f952_a" placeholder="例：SYDT 或 MAIN">
-              </div>
-              <div>
-                <label for="f952_b">所在分館代碼 (952$b)</label>
-                <input type="text" id="f952_b" placeholder="自動同步擁有館">
-              </div>
-              <div>
-                <label for="f952_y">館藏類型 (952$y)</label>
-                <input type="text" id="f952_y" value="BK" placeholder="自動同步 942$c">
-              </div>
-              <div>
-                <label for="f952_o">索書號 (952$o)</label>
-                <input type="text" id="f952_o" placeholder="例：805.1 8456">
-              </div>
-              <div style="grid-column: span 2;">
-                <label for="f952_p">條碼號 (952$p)</label>
-                <input type="text" id="f952_p" placeholder="例：65543">
-              </div>
-            </div>
-
-            <p class="gen-section-title" style="margin-top:8px;">3. 選填其他 952 子欄位（不夠可再增加）</p>
-            <div class="extra-adder">
-              <select id="extra_subfield_select">
-                <option value="c">952$c - 館藏地代碼 (Location)</option>
-                <option value="d">952$d - 到館日期 (YYYY-MM-DD)</option>
-                <option value="g">952$g - 購買價格 (Price)</option>
-                <option value="h">952$h - 部冊／卷期號 (例：v.1 或 上冊)</option>
-                <option value="t">952$t - 複本號 (例：c.2)</option>
-                <option value="8">952$8 - 館藏類別代碼 (CCODE)</option>
-                <option value="z">952$z - 公開附註 (Public note)</option>
-                <option value="x">952$x - 非公開附註 (Non-public note)</option>
-                <option value="e">952$e - 採購來源／書商</option>
-              </select>
-              <button type="button" class="tiny-button" id="btn_add_subfield">➕ 新增此欄位</button>
-            </div>
-            <div id="extra_fields_list" class="extra-list"></div>
-
-            <div class="btn-row" style="margin-top:12px;">
-              <button type="button" class="tiny-button" id="btn_gen_replace" style="background:#194b87; color:#fff; border:0; padding:6px 12px;">產生並帶入下方暫存區</button>
-              <button type="button" class="tiny-button" id="btn_gen_append_copy" title="保留原本的 942，在下方再增加一筆 952 複本">➕ 累加一筆 952 複本</button>
-            </div>
-          </div>
-
-          <label for="holdings_text">館藏段暫存區（942 / 952）</label>
-          <textarea id="holdings_text" spellcheck="false" placeholder="=942  \\$2ccl$cBK&#10;=952  \\$2ccl$yBK$aMAIN$bMAIN$pB001234"></textarea>
-          <div class="btn-row">
-            <button class="secondary-button" id="append_holdings" type="button">加入書目尾端</button>
-          </div>
-          <p class="status" id="holdings_status"></p>
-
-          <!-- 保留原本範例示範（供熟手一鍵帶入） -->
-          <div class="examples-box">
-            <p style="font-weight:650; margin:0 0 8px; font-size:.88rem;">⚡ 熟手快速範例（可直接帶入暫存區修改）</p>
-            <div class="example-item">
-              <div class="example-header">
-                <span><strong>1. 單筆館藏範例</strong>（1 冊）</span>
-                <div>
-                  <button type="button" class="tiny-button" id="btn_use_single">帶入上方</button>
-                  <button type="button" class="tiny-button" id="btn_copy_single">複製</button>
-                </div>
-              </div>
-              <pre class="example-code" id="example_single">=942  \\$2ccl$cBK
-=952  \\$2ccl$yBK$aSYDT$bSYDT$o805.1 8456$p65543</pre>
-            </div>
-            <div class="example-item">
-              <div class="example-header">
-                <span><strong>2. 多筆館藏範例</strong>（第 2 冊起標註複本號）</span>
-                <div>
-                  <button type="button" class="tiny-button" id="btn_use_multi">帶入上方</button>
-                  <button type="button" class="tiny-button" id="btn_copy_multi">複製</button>
-                </div>
-              </div>
-              <pre class="example-code" id="example_multi">=942  \\$2ccl$cBK
-=952  \\$2ccl$yBK$aSYDT$bSYDT$o805.1 8456$p65543
-=952  \\$2ccl$yBK$aSYDT$bSYDT$o805.1 8456$p65544$tc.2</pre>
-            </div>
-            <p style="margin:6px 0 0; font-size:.82rem; color:#536477;">※ 提醒：以上內容如 <code>952$o</code> 的值要以分類法、作者號及其它館方設定為主，以上內容僅為範例。</p>
-          </div>
-        </div>
-      </div>
-
-      <fieldset style="border:0; padding:0; margin:18px 0 14px;">
-        <legend>單筆直接匯出格式</legend>
-        <div style="display:flex; gap:20px; margin-top:8px;">
-          <label style="font-weight:400;"><input type="radio" name="output_format" value="mrk" checked> MarcEdit MRK（文字格式）</label>
-          <label style="font-weight:400;"><input type="radio" name="output_format" value="mrc"> MRC（ISO 2709／UTF-8）</label>
-        </div>
-      </fieldset>
-
-      <div class="btn-row">
-        <button type="button" id="btn_single_download">單筆轉換並下載</button>
-        <button type="button" class="stash-button" id="stash_record_btn">➕ 收進批次暫存籃（並清空編輯區）</button>
-      </div>
-      <p class="error-status" id="convert_status"></p>
-    </section>
-
-    <section class="panel">
-      <div class="batch-header">
-        <h2 style="margin:0; font-size:1.2rem;">📦 批次暫存籃 <span class="badge" id="batch_count">0 筆</span></h2>
-        <button type="button" class="danger-button" id="clear_batch_btn" hidden>清空暫存籃</button>
-      </div>
-      <div id="batch_empty" class="batch-empty">目前暫存籃內尚無書目。</div>
-      <ul id="batch_list" class="batch-list" hidden></ul>
-      <div id="batch_export_bar" class="batch-export-bar" hidden>
-        <div style="display:flex; gap:20px;">
-          <label style="font-weight:400;"><input type="radio" name="batch_format" value="mrc" checked> 多筆合併 MRC（ISO 2709／UTF-8）</label>
-          <label style="font-weight:400;"><input type="radio" name="batch_format" value="mrk"> 多筆合併 MRK（文字格式）</label>
-        </div>
-        <button type="button" id="export_batch_btn">下載批次合併檔案</button>
-      </div>
-      <p class="status" id="batch_status"></p>
-    </section>
-
-    <section class="panel help">
-      <h2>使用說明與編目欄位精簡參考</h2>
-      <p><strong>1. 支援格式與規則偵測：</strong>貼上網頁複製內容（開頭為 <code>leader</code>、<code>LDR</code> 或 <code>000</code> 皆可）或匯入單筆 <code>.mrc</code> 檔，系統會自動判斷目前為 <strong>AACR2</strong> 或 <strong>RDA</strong>，並可一鍵代轉（<code>260</code> ↔ <code>264 \1</code>、自動生成或移除 <code>336/337/338</code> 與 <code>040$erda</code>）。貼入時也會自動整理分欄前多餘的網頁排版空格。</p>
-      <p><strong>2. 四角號碼作者號串接（CAN v0.4.0）：</strong>貼入書目後，系統現階段<strong>僅自動抓取 <code>100$a</code> 個人作者姓名</strong>（不自動處理 <code>700</code>、<code>110</code> 團體作者或 <code>245$c</code>，亦可手動輸入姓名）。請依實際姓名結構設定「取碼模式」、「姓氏長度」與「長姓名策略」，點擊「取得四角號碼作者號」即可寫入 4 碼作者號至 <code>084$b</code>（保留前導零，不含著作區分碼／年代碼；若原有 <code>084$b</code> 則須經點擊「覆寫」按鈕確認後才會替換）。</p>
-      <h3>館員編目參考：哪些來源欄位可考慮移除？</h3>
-      <ul>
-        <li><strong>建議移除 — 來源系統控制號（<code>001</code>、<code>003</code>）：</strong>若為手動複製貼上書目或使用 MarcEdit 整理後準備匯入本地系統，可直接點擊上方「<strong>🗑️ 移除 001 / 003（防撞號）</strong>」。這樣匯入時本地系統會乾淨地為新書目重新配發本地控制號，避免因 <code>001</code> 剛好與館內既有系統號「撞號」，導致系統誤判為「覆蓋舊書目」。</li>
-        <li><strong>強烈建議移除 — 來源館私有與館藏欄位（<code>907</code>、<code>949</code>、<code>950</code>、<code>998</code>、<code>999</code> 等 <code>9XX</code>）：</strong>原館內部的書目編號或館藏地代碼，保留可能干擾本館匯入（點擊「<strong>🧹 清除來源 9XX</strong>」可一鍵清除其他 9XX，並自動保留本館的 <code>942</code> 與 <code>952</code>）。</li>
-        <li><strong>建議移除 — 舊式字元集宣告（<code>066</code>）：</strong>早期 CCCII/BIG5 轉碼宣告用（本工具匯出 <code>.mrc</code> 時會自動移除）。</li>
-        <li><strong>視館方編目政策決定 — 其他系統控制號（<code>029</code>）：</strong>若為書商流水號可刪除；但若為臺灣國家圖書館核發的 <strong>CIP 預行編目控制碼</strong>（版權頁預行編目方框右下角數字，依《MARC 21 書目紀錄》規範著錄為 <code>=029  1\$aCIP$b93003403</code>），則屬於國圖書號中心正式編號，建議依各館政策決定是否保留。</li>
-        <li><strong>視需求精簡 — 系統控制號與電子連結（<code>035</code>、<code>938</code>、<code>856</code>）：</strong>無跨館比對需求或限原校使用的電子連結可刪除。</li>
-        <li><strong>【絕對不可刪除】核心欄位：</strong><code>=LDR</code>（原系統可能顯示為 <code>leader</code> 或 <code>000</code>）、<code>=008</code>（定長資料欄）、<code>020</code>（ISBN）、<code>245</code>（題名）、<code>260/264</code>（出版項）、<code>300</code>（稽核項）。</li>
-      </ul>
-    </section>
-
-    <section class="usage-stats" aria-label="NMC 使用統計">
-      <h2>服務使用統計</h2>
-      <div class="usage-numbers">
-        <p>今日轉換書目筆數：<strong id="stat_today">—</strong></p>
-        <p>全站總轉換筆數：<strong id="stat_total">—</strong></p>
-      </div>
-    </section>
-  </main>
+    <table>
+      <thead>
+        <tr>
+          <th class="no-sort" style="width:76px; text-align:center;">照片</th>
+          <th class="sorted-asc" data-sort="name">說明<span class="sort-icon"></span></th>
+          <th style="width:135px; text-align:center;" data-sort="format">檔案格式<span class="sort-icon"></span></th>
+          <th class="no-sort" style="width:185px; text-align:center;">複製圖片網址</th>
+        </tr>
+      </thead>
+      <tbody id="iconTableBody"></tbody>
+    </table>
+  </div>
 
   <script>
-    window.onerror = function(msg, url, line) {
-      var el = document.getElementById('convert_status');
-      if (el) el.textContent = '程式錯誤 (第 ' + line + ' 行): ' + msg;
-    };
+    const ICON_ITEMS = [
+      { name: "地圖", file: "map.svg" },
+      { name: "音樂", file: "music.svg" },
+      { name: "參考書", file: "reference_book.svg" },
+      { name: "混搭資料", file: "mixed_materials.svg" },
+      { name: "視聽資料", file: "audiovisual.svg" },
+      { name: "期刊", file: "periodicals.svg" },
+      { name: "電腦檔案", file: "computer_file.svg" },
+      { name: "圖書", file: "book.svg" },
+      { name: "合訂期刊", file: "bound_periodical.svg" },
+      { name: "樂譜", file: "music_score.svg" },
+      { name: "電子書", file: "ebook.svg" },
+      { name: "論文", file: "thesis.svg" }
+    ];
 
-    (function() {
-      var US = String.fromCharCode(31);
-      var RS = String.fromCharCode(30);
-      var GS = String.fromCharCode(29);
-      var BS = String.fromCharCode(92);
-      var LF = String.fromCharCode(10);
-      var CR = String.fromCharCode(13);
-      var TAB = String.fromCharCode(9);
-      var CRLF = CR + LF;
+    let sortField = "name";
+    let sortAsc = true;
 
-      function el(id) { return document.getElementById(id); }
+    const tbody = document.getElementById("iconTableBody");
+    const setSelect = document.getElementById("iconSetSelect");
+    const searchInput = document.getElementById("searchInput");
 
-      var source = el('source_text');
-      var holdings = el('holdings_text');
-      var sourceStatus = el('source_status');
-      var holdingsStatus = el('holdings_status');
-      var convertStatus = el('convert_status');
-      var ruleMsg = el('rule_msg');
-      var batchStatus = el('batch_status');
-
-      var canAuthorInput = el('can_author_name');
-      var canNameMode = el('can_name_mode');
-      var canSurnameLen = el('can_surname_len');
-      var canStrategy = el('can_strategy');
-      var canStatus = el('can_status');
-      var canRequestSeq = 0;
-
-      var BATCH_KEY = 'nmc_batch_stash_v1';
-      var batchRecords = [];
-
-      function showErr(msg) { convertStatus.textContent = msg || ''; }
-      function normInd(ch) { return (!ch || ch === ' ' || ch === '#') ? BS : ch; }
-      function isDigit3(str) { return str.length === 3 && str >= '000' && str <= '999'; }
-      function isDigit4(str) { return typeof str === 'string' && str.length === 4 && str >= '0000' && str <= '9999'; }
-
-      // 清理網頁複製造成的分欄前多餘空格，同時保留 ISBD 標點後的標準單一空格（如 " : $b"、" / $c"）
-      function cleanSubfieldSpacing(tag, body) {
-        var cleaned = body.replace(/([:\/;+,])\s{2,}\$([a-z0-9])/g, '$1 $$$2');
-        cleaned = cleaned.replace(/([^:\/;+,\s])\s+\$([a-z0-9])/g, '$1$$$2');
-        return cleaned;
+    function getBaseUrl() {
+      if (window.location.origin === "null" || window.location.protocol === "file:") {
+        return ".";
       }
+      const dirPath = window.location.pathname.replace(/\/[^/]*$/, "");
+      return `${window.location.origin}${dirPath}`;
+    }
 
-      // --- 942 / 952 欄位填空產生器邏輯 ---
-      el('f942_c').oninput = function() { el('f952_y').value = this.value; };
-      el('f952_a').oninput = function() { el('f952_b').value = this.value; };
+    function renderTable() {
+      const setKey = setSelect.value;
+      const keyword = searchInput.value.trim().toLowerCase();
+      const baseUrl = getBaseUrl();
 
-      var subfieldLabels = {
-        c: '952$c 館藏地',
-        d: '952$d 到館日期',
-        g: '952$g 價格',
-        h: '952$h 部冊/卷期',
-        t: '952$t 複本號',
-        '8': '952$8 館藏類別',
-        z: '952$z 公開附註',
-        x: '952$x 非公開附註',
-        e: '952$e 採購來源'
-      };
+      const filtered = ICON_ITEMS.filter(item =>
+        item.name.toLowerCase().includes(keyword) || item.file.toLowerCase().includes(keyword)
+      ).sort((a, b) => {
+        if (sortField === "format") return 0;
+        const cmp = a.name.localeCompare(b.name, "zh-Hant");
+        return sortAsc ? cmp : -cmp;
+      });
 
-      el('btn_add_subfield').onclick = function() {
-        var sel = el('extra_subfield_select');
-        var code = sel.value;
-        var labelText = subfieldLabels[code] || ('952$' + code);
-        var list = el('extra_fields_list');
+      tbody.innerHTML = "";
+      filtered.forEach(item => {
+        const relPath = `${setKey}/${item.file}`;
+        const fullUrl = baseUrl === "." ? relPath : `${baseUrl}/${relPath}`;
 
-        var row = document.createElement('div');
-        row.className = 'extra-row';
-        row.setAttribute('data-subcode', code);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-photo">
+            <img class="icon-img" src="${relPath}" alt="${item.name}" width="40" height="40" />
+          </td>
+          <td class="col-desc">
+            ${item.name}
+            <span class="sub-key">${relPath}</span>
+          </td>
+          <td class="col-format">
+            <span class="badge">SVG (40×40)</span>
+          </td>
+          <td class="col-action">
+            <button class="btn-copy" type="button" data-url="${fullUrl}">
+              複製圖片網址
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
 
-        var lbl = document.createElement('span');
-        lbl.className = 'extra-label';
-        lbl.textContent = labelText;
-
-        var inp = document.createElement('input');
-        inp.type = (code === 'd') ? 'date' : 'text';
-        inp.placeholder = '輸入 $' + code + ' 值';
-        if (code === 'd') {
-          var d = new Date();
-          inp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        }
-
-        var del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'tiny-button tiny-danger';
-        del.textContent = '移除';
-        del.onclick = function() { list.removeChild(row); };
-
-        row.appendChild(lbl);
-        row.appendChild(inp);
-        row.appendChild(del);
-        list.appendChild(row);
-        inp.focus();
-      };
-
-      function buildGeneratedHoldings(only952) {
-        var cn = el('f942_2').value.trim() || 'ccl';
-        var itype942 = el('f942_c').value.trim() || 'BK';
-        var home = el('f952_a').value.trim();
-        var hold = el('f952_b').value.trim() || home;
-        var itype952 = el('f952_y').value.trim() || itype942;
-        var callno = el('f952_o').value.trim();
-        var barcode = el('f952_p').value.trim();
-
-        var line952 = '=952  ' + BS + BS + '$2' + cn;
-        if (itype952) line952 += '$y' + itype952;
-        if (home) line952 += '$a' + home;
-        if (hold) line952 += '$b' + hold;
-        if (callno) line952 += '$o' + callno;
-        if (barcode) line952 += '$p' + barcode;
-
-        var extraRows = el('extra_fields_list').querySelectorAll('.extra-row');
-        for (var i = 0; i < extraRows.length; i++) {
-          var code = extraRows[i].getAttribute('data-subcode');
-          var val = extraRows[i].querySelector('input').value.trim();
-          if (val) line952 += '$' + code + val;
-        }
-
-        if (only952) return line952;
-        var line942 = '=942  ' + BS + BS + '$2' + cn + '$c' + itype942;
-        return line942 + LF + line952;
-      }
-
-      el('btn_gen_replace').onclick = function() {
-        holdings.value = buildGeneratedHoldings(false);
-        holdingsStatus.textContent = '已產生 942 與 952 至下方暫存區，確認無誤請按「加入書目尾端」。';
-      };
-
-      el('btn_gen_append_copy').onclick = function() {
-        var cur = holdings.value.trim();
-        if (!cur) {
-          holdings.value = buildGeneratedHoldings(false);
-          holdingsStatus.textContent = '已產生第 1 筆 942 / 952 至暫存區。';
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const field = th.getAttribute("data-sort");
+        if (sortField === field) {
+          sortAsc = !sortAsc;
         } else {
-          holdings.value = cur + LF + buildGeneratedHoldings(true);
-          holdingsStatus.textContent = '已在暫存區尾端累加一筆 952 複本。';
+          sortField = field;
+          sortAsc = true;
         }
-      };
-
-      // --- MARC 解析與輸出 ---
-      function parseMarcInput(rawText) {
-        var lines = rawText.split(CR).join('').split(LF);
-        var leader = '', fields = [], started = false;
-
-        for (var i = 0; i < lines.length; i++) {
-          var line = lines[i];
-          if (!line.trim()) continue;
-          var clean = line.charAt(0) === '=' ? line.slice(1) : line;
-          var sepIdx = -1;
-          for (var s = 0; s < clean.length; s++) {
-            var ch = clean.charAt(s);
-            if (ch === ' ' || ch === TAB) { sepIdx = s; break; }
-          }
-          if (sepIdx <= 0) {
-            if (started && (line.charAt(0) === ' ' || line.charAt(0) === TAB) && fields.length > 0) {
-              var last = fields[fields.length - 1];
-              if (last.value !== undefined) last.value += ' ' + line.trim();
-              else last.body = cleanSubfieldSpacing(last.tag, last.body + ' ' + line.trim());
-            }
-            continue;
-          }
-          var tag = clean.slice(0, sepIdx).toUpperCase();
-          if (tag !== 'LEADER' && tag !== 'LDR' && !isDigit3(tag)) continue;
-
-          var content = clean.slice(sepIdx + 1);
-          if (content.charAt(0) === ' ' || content.charAt(0) === TAB) content = content.slice(1);
-
-          if (tag === 'LEADER' || tag === 'LDR' || tag === '000') {
-            started = true; leader = content.trimEnd(); continue;
-          }
-          if (!started) started = true;
-
-          var tagNum = parseInt(tag, 10);
-          if (tagNum >= 1 && tagNum <= 9) {
-            fields.push({ tag: tag, isControl: true, value: content.trimEnd() });
-          } else {
-            var trimmed = content.trimEnd();
-            var ind1 = trimmed.charAt(0), ind2 = trimmed.charAt(1), body = '';
-            if (ind1 === '$') { ind1 = BS; ind2 = BS; body = trimmed; }
-            else { ind1 = normInd(ind1); ind2 = normInd(ind2); body = trimmed.slice(2); }
-            body = cleanSubfieldSpacing(tag, body);
-            fields.push({ tag: tag, isControl: false, ind1: ind1, ind2: ind2, body: body });
-          }
-        }
-        if (fields.length === 0 && !leader) throw new Error('找不到有效的機讀格式欄位（請確認包含 leader / LDR / 000 或 001～999）。');
-        if (!leader) leader = '00000nam a2200000 i 4500';
-        else if (leader.length < 24) leader = leader.padEnd(24, ' ');
-        else if (leader.length > 24) leader = leader.slice(0, 24);
-        return { leader: leader, fields: fields };
-      }
-
-      function buildMrk(record, includeLeader) {
-        if (includeLeader === undefined) includeLeader = true;
-        var out = [];
-        if (includeLeader && record.leader) out.push('=LDR  ' + record.leader);
-        for (var i = 0; i < record.fields.length; i++) {
-          var f = record.fields[i];
-          if (f.isControl) out.push('=' + f.tag + '  ' + f.value);
-          else out.push('=' + f.tag + '  ' + normInd(f.ind1) + normInd(f.ind2) + f.body);
-        }
-        return out.join(LF);
-      }
-
-      function extractSubfield(body, code) {
-        var marker = '$' + code;
-        var idx = body.indexOf(marker);
-        if (idx === -1) return '';
-        var nextD = body.indexOf('$', idx + 2);
-        return (nextD === -1 ? body.slice(idx + 2) : body.slice(idx + 2, nextD)).trim();
-      }
-
-      // --- CAN 控制項連動與過時請求作廢 ---
-      function invalidatePendingCan() {
-        canRequestSeq++;
-      }
-
-      canNameMode.onchange = function() {
-        invalidatePendingCan();
-        if (this.value === 'whole_name') {
-          canSurnameLen.value = 1;
-          canSurnameLen.disabled = true;
-          canStrategy.value = 'first_four';
-          canStrategy.disabled = true;
-        } else {
-          canSurnameLen.disabled = false;
-          canStrategy.disabled = false;
-        }
-      };
-      canAuthorInput.oninput = invalidatePendingCan;
-      canSurnameLen.oninput = invalidatePendingCan;
-      canStrategy.onchange = invalidatePendingCan;
-
-      // 僅自動抓取 100$a 個人作者，並偵測既有 084$b
-      function syncPersonalAuthorFromEditor() {
-        invalidatePendingCan();
-        var raw = source.value.trim();
-        if (!raw) {
-          canAuthorInput.value = '';
-          canStatus.textContent = '';
-          return;
-        }
-        try {
-          var parsed = parseMarcInput(raw);
-          var f100 = parsed.fields.find(function(f) { return f.tag === '100'; });
-          var f084 = parsed.fields.find(function(f) { return f.tag === '084'; });
-          var existingB = f084 ? extractSubfield(f084.body, 'b') : '';
-
-          if (f100) {
-            var nameA = extractSubfield(f100.body, 'a').replace(/[,，;；\s]+$/, '').trim();
-            if (nameA) {
-              canAuthorInput.value = nameA;
-              if (existingB) {
-                canStatus.style.color = '#166534';
-                canStatus.textContent = 'ℹ️ 原書目已自帶 084$b（' + existingB + '），依規格不自動覆蓋（查詢後可手動點選覆寫）。';
-              } else {
-                canStatus.style.color = '#0369a1';
-                canStatus.textContent = '已從 100$a 帶入個人作者：「' + nameA + '」，確認設定後可點擊取得作者號。';
-              }
-              return;
-            }
-          }
-          canAuthorInput.value = '';
-          canStatus.style.color = '#536477';
-          canStatus.textContent = existingB
-            ? ('ℹ️ 原書目已自帶 084$b（' + existingB + '），且無 100$a 個人作者欄位。')
-            : '書目無 100$a 個人作者欄位（第一版不自動抓 700/110/245$c），可於上方手動輸入姓名。';
-        } catch (e) {}
-      }
-
-      // 嚴格遵守 MARC21 084$b 帶入規則：不「自動」覆蓋既有 084$b，僅在館員主動確認時替換
-      function writeAuthorNumberTo084(authorNum, allowOverwrite) {
-        if (!isDigit4(authorNum)) return { ok: false, reason: 'invalid_code' };
-        if (!source.value.trim()) return { ok: false, reason: 'empty_source' };
-
-        var parsed = parseMarcInput(source.value);
-        var f084 = parsed.fields.find(function(f) { return f.tag === '084'; });
-        var classNo = '';
-
-        if (f084) {
-          classNo = extractSubfield(f084.body, 'a');
-          var existingB = extractSubfield(f084.body, 'b');
-          if (existingB) {
-            if (!allowOverwrite) {
-              return { ok: false, reason: 'already_exists', existing: existingB };
-            }
-            var bIdx = f084.body.indexOf('$b');
-            var nextD = f084.body.indexOf('$', bIdx + 2);
-            f084.body = f084.body.slice(0, bIdx) + '$b' + authorNum + (nextD === -1 ? '' : f084.body.slice(nextD));
-          } else {
-            f084.body += '$b' + authorNum;
-          }
-        } else {
-          var new084 = { tag: '084', isControl: false, ind1: BS, ind2: BS, body: '$b' + authorNum };
-          var insIdx = parsed.fields.findIndex(function(f) { return parseInt(f.tag, 10) > 84; });
-          if (insIdx === -1) parsed.fields.push(new084);
-          else parsed.fields.splice(insIdx, 0, new084);
-        }
-
-        source.value = buildMrk(parsed, true);
-
-        // 若右側 952$o 索書號為空，或原本帶著舊的 084$b，一併協助更新
-        var f952o = el('f952_o');
-        if (f952o && (!f952o.value.trim() || allowOverwrite)) {
-          f952o.value = classNo ? (classNo + ' ' + authorNum) : authorNum;
-        }
-        return { ok: true };
-      }
-
-      // 呼叫同源 Cloudflare Workers (/api/author-number)
-      el('btn_fetch_can').onclick = function() {
-        var btn = this;
-        var name = canAuthorInput.value.trim();
-        if (name.length < 2 || name.length > 64) {
-          canStatus.style.color = '#b42318';
-          canStatus.textContent = '請輸入 2 至 64 字元的個人作者姓名（或先貼入含 100$a 的書目）。';
-          canAuthorInput.focus();
-          return;
-        }
-
-        var modeVal = canNameMode.value;
-        var sLen = parseInt(canSurnameLen.value, 10) || 1;
-        var stratVal = canStrategy.value;
-
-        var payload = {
-          name: name,
-          name_mode: modeVal,
-          surname_length: (modeVal === 'whole_name') ? 1 : sLen,
-          allocation_strategy: (modeVal === 'whole_name') ? 'first_four' : stratVal,
-          selections: []
-        };
-
-        var currentSeq = ++canRequestSeq;
-        var origLabel = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '查詢中...';
-        canStatus.style.color = '#0369a1';
-        canStatus.textContent = '正在查詢「' + name + '」的四角號碼作者號...';
-
-        fetch('/api/author-number', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        })
-        .then(function(res) {
-          return res.text().then(function(txt) {
-            var json = null;
-            try { json = JSON.parse(txt); } catch (e) {}
-            return { ok: res.ok, status: res.status, data: json };
-          });
-        })
-        .then(function(result) {
-          if (currentSeq !== canRequestSeq) return;
-
-          var status = result.status;
-          var data = result.data || {};
-
-          if (status === 429) {
-            canStatus.style.color = '#b42318';
-            canStatus.textContent = '今日作者號查詢額度已用完，請手動輸入作者號，或於明日再使用查詢功能。';
-            return;
-          }
-          if (status === 400 || status === 422) {
-            canStatus.style.color = '#b42318';
-            canStatus.textContent = '姓名結構或參數設定不合法，請檢查姓名與姓氏長度後再試，或手動輸入作者號。';
-            return;
-          }
-          if (status === 401) {
-            canStatus.style.color = '#b42318';
-            canStatus.textContent = '四角號碼作者號查詢服務授權暫時無效，您仍可手動輸入作者號並繼續轉換。';
-            return;
-          }
-          if (!result.ok || !data || typeof data !== 'object') {
-            canStatus.style.color = '#b42318';
-            canStatus.textContent = '四角號碼作者號查詢服務暫時無法使用，您仍可手動輸入作者號並繼續轉換。';
-            return;
-          }
-
-          var validAuthorNumber =
-            result.ok &&
-            data.status === 'ready' &&
-            typeof data.author_number === 'string' &&
-            isDigit4(data.author_number);
-
-          if (validAuthorNumber) {
-            var newCode = data.author_number;
-            var writeRes = writeAuthorNumberTo084(newCode, false);
-            if (writeRes.ok) {
-              canStatus.style.color = '#166534';
-              canStatus.textContent = '✅ 已取得正式作者號「' + newCode + '」並帶入 084$b。';
-            } else if (writeRes.reason === 'already_exists') {
-              canStatus.style.color = '#b45309';
-              canStatus.innerHTML = '✅ 查詢結果為「<strong>' + newCode + '</strong>」，書目已有 084$b（' + writeRes.existing + '）未自動覆蓋。 ';
-              var repBtn = document.createElement('button');
-              repBtn.type = 'button';
-              repBtn.className = 'tiny-button';
-              repBtn.style.marginLeft = '4px';
-              repBtn.textContent = '覆寫為 ' + newCode;
-              repBtn.onclick = function() {
-                var owRes = writeAuthorNumberTo084(newCode, true);
-                if (owRes.ok) {
-                  canStatus.style.color = '#166534';
-                  canStatus.textContent = '✅ 已將 084$b 替換為「' + newCode + '」。';
-                }
-              };
-              canStatus.appendChild(repBtn);
-            } else {
-              canStatus.style.color = '#0369a1';
-              canStatus.textContent = '✅ 查詢結果為「' + newCode + '」（編輯區尚無書目可寫入）。';
-            }
-          } else if (data.status === 'missing') {
-            canStatus.style.color = '#b45309';
-            canStatus.innerHTML = '部分字元缺少正式四角號碼，請前往 <a href="https://4corners.libservice.tw" target="_blank" rel="noopener">四角號碼作者號輔助查詢服務 ↗</a> 確認後，手動輸入作者號。';
-          } else if (data.status === 'needs_review') {
-            canStatus.style.color = '#b45309';
-            canStatus.innerHTML = '部分字元有多組四角號碼，請前往 <a href="https://4corners.libservice.tw" target="_blank" rel="noopener">四角號碼作者號輔助查詢服務 ↗</a> 確認適用的取碼後，手動輸入作者號。';
-          } else {
-            canStatus.style.color = '#b42318';
-            canStatus.textContent = '四角號碼作者號查詢服務暫時無法使用，您仍可手動輸入作者號並繼續轉換。';
-          }
-        })
-        .catch(function() {
-          if (currentSeq !== canRequestSeq) return;
-          canStatus.style.color = '#b42318';
-          canStatus.textContent = '四角號碼作者號查詢服務暫時無法使用，您仍可手動輸入作者號並繼續轉換。';
-        })
-        .finally(function() {
-          btn.disabled = false;
-          btn.textContent = origLabel;
+        document.querySelectorAll("th[data-sort]").forEach(el => {
+          el.classList.remove("sorted-asc", "sorted-desc");
         });
-      };
+        th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
+        renderTable();
+      });
+    });
 
-      // 人工輸入 084$b 按鈕（支援確認後覆寫既有 084$b）
-      el('btn_apply_manual_can').onclick = function() {
-        var manualVal = el('can_manual_code').value.trim();
-        if (!isDigit4(manualVal)) {
-          canStatus.style.color = '#b42318';
-          canStatus.textContent = '請輸入有效的四位數字作者號（須保留前導零，例如 0123）。';
-          return;
-        }
-        if (!source.value.trim()) {
-          canStatus.style.color = '#b42318';
-          canStatus.textContent = '請先在下方編輯區貼入書目資料，再套用 084$b。';
-          return;
-        }
-        var writeRes = writeAuthorNumberTo084(manualVal, false);
-        if (writeRes.ok) {
-          canStatus.style.color = '#166534';
-          canStatus.textContent = '✅ 已將人工輸入的作者號「' + manualVal + '」帶入 084$b。';
-        } else if (writeRes.reason === 'already_exists') {
-          if (confirm('書目中已存在 084$b（' + writeRes.existing + '），確定要替換為「' + manualVal + '」嗎？')) {
-            var owRes = writeAuthorNumberTo084(manualVal, true);
-            if (owRes.ok) {
-              canStatus.style.color = '#166534';
-              canStatus.textContent = '✅ 已將 084$b 替換為「' + manualVal + '」。';
-            }
-          }
-        }
-      };
-
-      el('strip_001_btn').onclick = function() {
-        showErr('');
-        if (!source.value.trim()) { showErr('請先在編輯區貼入書目資料。'); return; }
-        try {
-          var parsed = parseMarcInput(source.value);
-          var beforeLen = parsed.fields.length;
-          parsed.fields = parsed.fields.filter(function(f) { return f.tag !== '001' && f.tag !== '003'; });
-          var removedCount = beforeLen - parsed.fields.length;
-          source.value = buildMrk(parsed, true);
-          sourceStatus.textContent = removedCount > 0
-            ? ('已移除 ' + removedCount + ' 筆控制號欄位（001 / 003），匯入時將由本地系統自動配發新號。')
-            : '書目中已無 001 或 003 欄位。';
-        } catch (e) { showErr('清理失敗：' + e.message); }
-      };
-
-      el('strip_9xx_btn').onclick = function() {
-        showErr('');
-        if (!source.value.trim()) { showErr('請先在編輯區貼入書目資料。'); return; }
-        try {
-          var parsed = parseMarcInput(source.value);
-          var beforeLen = parsed.fields.length;
-          parsed.fields = parsed.fields.filter(function(f) {
-            if (f.tag.charAt(0) !== '9') return true;
-            return f.tag === '942' || f.tag === '952';
-          });
-          var removedCount = beforeLen - parsed.fields.length;
-          source.value = buildMrk(parsed, true);
-          sourceStatus.textContent = removedCount > 0
-            ? ('已清除 ' + removedCount + ' 筆來源館 9XX 欄位（已保留 942 / 952）。')
-            : '書目中已無多餘的來源館 9XX 欄位。';
-        } catch (e) { showErr('清理失敗：' + e.message); }
-      };
-
-      function detectRule() {
-        var raw = source.value.trim();
-        if (!raw) { ruleMsg.innerHTML = '編目規則（AACR2 / RDA）：請貼入書目，或直接點擊右側按鈕轉換'; return; }
-        try {
-          var parsed = parseMarcInput(raw);
-          var has260 = false, has264 = false, has33x = false, hasRda040 = false;
-          for (var i = 0; i < parsed.fields.length; i++) {
-            var f = parsed.fields[i];
-            if (f.tag === '260') has260 = true;
-            if (f.tag === '264') has264 = true;
-            if (f.tag === '336' || f.tag === '337' || f.tag === '338') has33x = true;
-            if (f.tag === '040' && f.body.toLowerCase().indexOf('$erda') !== -1) hasRda040 = true;
-          }
-          var isRda = has264 || has33x || hasRda040 || (parsed.leader.charAt(18) === 'i');
-          if (isRda && has260) ruleMsg.innerHTML = '偵測結果：現為 <strong>AACR2 / RDA 混合</strong>格式，請問有無需要代轉統一？';
-          else if (isRda) ruleMsg.innerHTML = '偵測結果：現為 <strong>RDA</strong> 格式，請問有無需要代轉為 AACR2 格式？';
-          else ruleMsg.innerHTML = '偵測結果：現為 <strong>AACR2</strong> 格式，請問有無需要代轉為 RDA 格式？';
-        } catch (e) {}
+    tbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".btn-copy");
+      if (!btn) return;
+      const url = btn.getAttribute("data-url");
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
       }
+      const orig = btn.textContent;
+      btn.classList.add("copied");
+      btn.textContent = "✓ 已複製網址";
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.textContent = orig;
+      }, 1500);
+    });
 
-      function convertRule(targetRule, lang) {
-        showErr('');
-        if (!source.value.trim()) { showErr('請先在下方編輯區貼入書目資料。'); return; }
-        try {
-          var parsed = parseMarcInput(source.value);
-          var ldrChars = parsed.leader.split('');
-          var newFields = [];
-
-          if (targetRule === 'RDA') {
-            var has264 = parsed.fields.some(function(f) { return f.tag === '264'; });
-            var has336 = parsed.fields.some(function(f) { return f.tag === '336'; });
-            var has337 = parsed.fields.some(function(f) { return f.tag === '337'; });
-            var has338 = parsed.fields.some(function(f) { return f.tag === '338'; });
-
-            var f007 = parsed.fields.find(function(f) { return f.tag === '007'; });
-            var isElec = f007 && f007.value.trim().toLowerCase().charAt(0) === 'c';
-            var isVid = (ldrChars[6] === 'g');
-
-            var b336 = isElec ? (lang === 'en' ? '$atext$btxt$2rdacontent' : '$a文字$btxt$2rdacontent')
-                     : isVid  ? (lang === 'en' ? '$atwo-dimensional moving image$btdi$2rdacontent' : '$a二維動態影像$btdi$2rdacontent')
-                              : (lang === 'en' ? '$atext$btxt$2rdacontent' : '$a文字$btxt$2rdacontent');
-            var b337 = isElec ? (lang === 'en' ? '$acomputer$bc$2rdamedia' : '$a電腦$bc$2rdamedia')
-                     : isVid  ? (lang === 'en' ? '$aprojected$bg$2rdamedia' : '$a投影$bg$2rdamedia')
-                              : (lang === 'en' ? '$aunmediated$bn$2rdamedia' : '$a無媒介$bn$2rdamedia');
-            var b338 = isElec ? (lang === 'en' ? '$aonline resource$bcr$2rdacarrier' : '$a線上資源$bcr$2rdacarrier')
-                     : isVid  ? (lang === 'en' ? '$avideodisc$bvd$2rdacarrier' : '$a影碟$bvd$2rdacarrier')
-                              : (lang === 'en' ? '$avolume$bnc$2rdacarrier' : '$a成冊$bnc$2rdacarrier');
-
-            var inserted = false;
-            for (var i = 0; i < parsed.fields.length; i++) {
-              var f = parsed.fields[i];
-              if (f.tag === '040') {
-                if (f.body.toLowerCase().indexOf('$erda') === -1) f.body += '$erda';
-                newFields.push(f); continue;
-              }
-              if (f.tag === '245') {
-                var hIdx = f.body.indexOf('$h');
-                if (hIdx !== -1) {
-                  var nextSub = f.body.indexOf('$', hIdx + 2);
-                  f.body = (nextSub === -1) ? f.body.slice(0, hIdx) : (f.body.slice(0, hIdx) + f.body.slice(nextSub));
-                }
-                newFields.push(f); continue;
-              }
-              if (f.tag === '260') {
-                if (!has264) newFields.push({ tag: '264', isControl: false, ind1: BS, ind2: '1', body: f.body });
-                continue;
-              }
-              newFields.push(f);
-              if (f.tag === '300' && !inserted) {
-                if (!has336) newFields.push({ tag: '336', isControl: false, ind1: BS, ind2: BS, body: b336 });
-                if (!has337) newFields.push({ tag: '337', isControl: false, ind1: BS, ind2: BS, body: b337 });
-                if (!has338) newFields.push({ tag: '338', isControl: false, ind1: BS, ind2: BS, body: b338 });
-                inserted = true;
-              }
-            }
-            if (!inserted) {
-              if (!has336) newFields.push({ tag: '336', isControl: false, ind1: BS, ind2: BS, body: b336 });
-              if (!has337) newFields.push({ tag: '337', isControl: false, ind1: BS, ind2: BS, body: b337 });
-              if (!has338) newFields.push({ tag: '338', isControl: false, ind1: BS, ind2: BS, body: b338 });
-            }
-            ldrChars[18] = 'i';
-            parsed.leader = ldrChars.join('');
-            parsed.fields = newFields;
-            source.value = buildMrk(parsed, true);
-            sourceStatus.textContent = '已完成 AACR2 → RDA 轉換（264 ' + BS + '1 ＋ 336/337/338）。';
-          } else {
-            var has260 = parsed.fields.some(function(f) { return f.tag === '260'; });
-            var done264 = false;
-            for (var j = 0; j < parsed.fields.length; j++) {
-              var fld = parsed.fields[j];
-              if (fld.tag === '040') { fld.body = fld.body.split('$erda').join('').split('$eRDA').join(''); newFields.push(fld); continue; }
-              if (fld.tag === '264') {
-                if (!has260 && !done264 && (fld.ind2 === '1' || fld.ind2 === BS)) {
-                  newFields.push({ tag: '260', isControl: false, ind1: BS, ind2: BS, body: fld.body });
-                  done264 = true;
-                }
-                continue;
-              }
-              if (fld.tag === '336' || fld.tag === '337' || fld.tag === '338') continue;
-              newFields.push(fld);
-            }
-            ldrChars[18] = 'a';
-            parsed.leader = ldrChars.join('');
-            parsed.fields = newFields;
-            source.value = buildMrk(parsed, true);
-            sourceStatus.textContent = '已完成 RDA → AACR2 轉換（260 ' + BS + BS + ' ＋ 移除 336/337/338）。';
-          }
-          detectRule();
-        } catch (err) { showErr('轉換失敗：' + err.message); }
-      }
-
-      el('btn_to_rda_zh').onclick = function() { convertRule('RDA', 'zh'); };
-      el('btn_to_rda_en').onclick = function() { convertRule('RDA', 'en'); };
-      el('btn_to_aacr2').onclick = function() { convertRule('AACR2'); };
-
-      function formatEditor() {
-        if (!source.value.trim()) { detectRule(); syncPersonalAuthorFromEditor(); return; }
-        try {
-          source.value = buildMrk(parseMarcInput(source.value), true);
-          sourceStatus.textContent = '已整理為標準 MRK 格式。';
-          showErr('');
-          detectRule();
-          syncPersonalAuthorFromEditor();
-        } catch (e) { showErr(e.message); }
-      }
-
-      source.onpaste = function() { setTimeout(formatEditor, 10); };
-      source.oninput = function() { detectRule(); };
-      el('format_mrk_btn').onclick = formatEditor;
-      el('clear_source_btn').onclick = function() {
-        source.value = ''; sourceStatus.textContent = ''; showErr(''); detectRule(); syncPersonalAuthorFromEditor(); source.focus();
-      };
-
-      el('append_holdings').onclick = function() {
-        var h = holdings.value.trim();
-        if (!h) { holdingsStatus.textContent = '請先輸入 942／952 欄位。'; return; }
-        if (!source.value.trim()) { holdingsStatus.textContent = '請先貼入書目資料。'; return; }
-        var formatted = h;
-        try { formatted = buildMrk(parseMarcInput(h), false); } catch (e) {}
-        source.value = source.value.trimEnd() + LF + formatted;
-        holdingsStatus.textContent = '已加入書目尾端。';
-      };
-
-      function bindExample(key, useId, copyId) {
-        el(useId).onclick = function() {
-          holdings.value = el('example_' + key).textContent.trim();
-          holdingsStatus.textContent = '已將範例帶入上方暫存區。';
-        };
-        el(copyId).onclick = function() {
-          var txt = el('example_' + key).textContent.trim();
-          if (navigator.clipboard) navigator.clipboard.writeText(txt);
-          holdingsStatus.textContent = '已複製範例文字。';
-        };
-      }
-      bindExample('single', 'btn_use_single', 'btn_copy_single');
-      bindExample('multi', 'btn_use_multi', 'btn_copy_multi');
-
-      function buildMrc(record) {
-        var encoder = new TextEncoder();
-        var dirEntries = [], chunks = [], offset = 0;
-        for (var i = 0; i < record.fields.length; i++) {
-          var f = record.fields[i];
-          if (f.tag === '066') continue;
-          var rawStr = '';
-          if (f.isControl) {
-            rawStr = f.value.split(BS).join(' ') + RS;
-          } else {
-            var i1 = (!f.ind1 || f.ind1 === BS || f.ind1 === '#') ? ' ' : f.ind1;
-            var i2 = (!f.ind2 || f.ind2 === BS || f.ind2 === '#') ? ' ' : f.ind2;
-            var body = f.body.split('$$').join('__DLR__').split('$').join(US).split('__DLR__').join('$');
-            rawStr = i1 + i2 + body + RS;
-          }
-          var bytes = encoder.encode(rawStr);
-          dirEntries.push(f.tag + String(bytes.length).padStart(4, '0') + String(offset).padStart(5, '0'));
-          chunks.push(bytes); offset += bytes.length;
-        }
-        var dirBytes = encoder.encode(dirEntries.join('') + RS);
-        var baseAddr = 24 + dirBytes.length;
-        var totalLen = baseAddr + offset + 1;
-        var ldr = record.leader.split(BS).join(' ').split('');
-        var lStr = String(totalLen).padStart(5, '0'), bStr = String(baseAddr).padStart(5, '0');
-        for (var j = 0; j < 5; j++) ldr[j] = lStr.charAt(j);
-        ldr[9] = 'a';
-        for (var k = 0; k < 5; k++) ldr[12 + k] = bStr.charAt(k);
-        var buf = new Uint8Array(totalLen), pos = 0;
-        buf.set(encoder.encode(ldr.join('')), pos); pos += 24;
-        buf.set(dirBytes, pos); pos += dirBytes.length;
-        for (var c = 0; c < chunks.length; c++) { buf.set(chunks[c], pos); pos += chunks[c].length; }
-        buf.set(encoder.encode(GS), pos);
-        return buf;
-      }
-
-      function downloadFile(data, filename, type) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([data], { type: type }));
-        a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      }
-
-      var GAS_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbwmjUKR8c-O-rZc4-8lvgksxif8Qtv5uaS4H427Bw0WCCIxpIL2e1M75G-EBk_PfwhaiQ/exec';
-      function updateStats(inc) {
-        if (inc <= 0) {
-          fetch(GAS_COUNTER_URL).then(function(r) { return r.json(); }).then(function(d) {
-            if (typeof d.today === 'number') { el('stat_today').textContent = d.today; el('stat_total').textContent = d.total; }
-          }).catch(function() {});
-          return;
-        }
-        fetch(GAS_COUNTER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ count: inc }) })
-          .then(function(r) { return r.json(); }).then(function(d) {
-            if (typeof d.today === 'number') { el('stat_today').textContent = d.today; el('stat_total').textContent = d.total; }
-          }).catch(function() {});
-      }
-
-      el('btn_single_download').onclick = function() {
-        showErr('');
-        if (!source.value.trim()) { showErr('請先貼入書目資料。'); return; }
-        var fmt = document.querySelector('input[name="output_format"]:checked').value;
-        try {
-          var parsed = parseMarcInput(source.value);
-          var f001 = parsed.fields.find(function(f) { return f.tag === '001'; });
-          var id = f001 ? f001.value.trim() : '';
-          var fn = id ? ('nmc_' + id + '.' + fmt) : ('nmc_record.' + fmt);
-          if (fmt === 'mrk') downloadFile(buildMrk(parsed, true).split(LF).join(CRLF) + CRLF, fn, 'text/plain;charset=utf-8');
-          else downloadFile(buildMrc(parsed), fn, 'application/marc');
-          updateStats(1);
-        } catch (e) { showErr('轉換失敗：' + e.message); }
-      };
-
-      el('import_mrc_btn').onclick = function() { el('mrc_file_input').value = ''; el('mrc_file_input').click(); };
-      el('mrc_file_input').onchange = function(e) {
-        var file = e.target.files[0]; if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function(ev) {
-          try {
-            var bytes = new Uint8Array(ev.target.result);
-            var end = bytes.indexOf(29); if (end === -1) end = bytes.length;
-            var rec = bytes.slice(0, end);
-            var ascii = new TextDecoder('ascii'), utf8 = new TextDecoder('utf-8');
-            var leader = ascii.decode(rec.slice(0, 24));
-            var base = parseInt(leader.slice(12, 17), 10);
-            var dirSec = rec.slice(24, base);
-            var dEnd = dirSec.indexOf(30);
-            var dirStr = ascii.decode(dEnd !== -1 ? dirSec.slice(0, dEnd) : dirSec);
-            var fields = [];
-            for (var i = 0; i < dirStr.length; i += 12) {
-              var tag = dirStr.slice(i, i + 3);
-              var len = parseInt(dirStr.slice(i + 3, i + 7), 10);
-              var off = parseInt(dirStr.slice(i + 7, i + 12), 10);
-              var fb = rec.slice(base + off, base + off + len);
-              if (fb[fb.length - 1] === 30) fb = fb.slice(0, -1);
-              if (parseInt(tag, 10) <= 9) fields.push({ tag: tag, isControl: true, value: utf8.decode(fb) });
-              else {
-                var rawBody = utf8.decode(fb.slice(2)).split('$').join('$$').split(US).join('$');
-                fields.push({ tag: tag, isControl: false, ind1: normInd(String.fromCharCode(fb[0])), ind2: normInd(String.fromCharCode(fb[1])), body: cleanSubfieldSpacing(tag, rawBody) });
-              }
-            }
-            source.value = buildMrk({ leader: leader, fields: fields }, true);
-            sourceStatus.textContent = '已匯入 ' + file.name;
-            detectRule();
-            syncPersonalAuthorFromEditor();
-          } catch (err) { showErr('匯入失敗：' + err.message); }
-        };
-        reader.readAsArrayBuffer(file);
-      };
-
-      function renderBatch() {
-        el('batch_count').textContent = batchRecords.length + ' 筆';
-        el('batch_empty').hidden = batchRecords.length > 0;
-        el('batch_list').hidden = batchRecords.length === 0;
-        el('batch_export_bar').hidden = batchRecords.length === 0;
-        el('clear_batch_btn').hidden = batchRecords.length === 0;
-        var ul = el('batch_list'); ul.innerHTML = '';
-        batchRecords.forEach(function(item, idx) {
-          var li = document.createElement('li'); li.className = 'batch-item';
-          li.innerHTML = '<span><strong>' + (idx + 1) + '. ' + item.title + '</strong> <small style="color:#536477;">(001: ' + item.id + ')</small></span>';
-          var box = document.createElement('div'); box.className = 'btn-row';
-          var bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'tiny-button'; bEdit.textContent = '載入編輯';
-          bEdit.onclick = function() { source.value = item.mrk; batchRecords.splice(idx, 1); localStorage.setItem(BATCH_KEY, JSON.stringify(batchRecords)); renderBatch(); detectRule(); syncPersonalAuthorFromEditor(); };
-          var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'tiny-button tiny-danger'; bDel.textContent = '移除';
-          bDel.onclick = function() { batchRecords.splice(idx, 1); localStorage.setItem(BATCH_KEY, JSON.stringify(batchRecords)); renderBatch(); };
-          box.appendChild(bEdit); box.appendChild(bDel); li.appendChild(box); ul.appendChild(li);
-        });
-      }
-
-      el('stash_record_btn').onclick = function() {
-        showErr('');
-        if (!source.value.trim()) { showErr('請先貼入書目資料。'); return; }
-        try {
-          var parsed = parseMarcInput(source.value);
-          var f001 = parsed.fields.find(function(f) { return f.tag === '001'; });
-          var f245 = parsed.fields.find(function(f) { return f.tag === '245'; });
-          var id = f001 ? f001.value.trim() : '已移除(新配號)';
-          var title = '（無題名）';
-          if (f245) {
-            var aIdx = f245.body.indexOf('$a');
-            if (aIdx !== -1) {
-              var nextD = f245.body.indexOf('$', aIdx + 2);
-              title = (nextD === -1 ? f245.body.slice(aIdx + 2) : f245.body.slice(aIdx + 2, nextD)).trim();
-            } else {
-              title = f245.body.trim();
-            }
-          }
-          batchRecords.push({ id: id, title: title, mrk: buildMrk(parsed, true) });
-          localStorage.setItem(BATCH_KEY, JSON.stringify(batchRecords));
-          source.value = ''; renderBatch(); detectRule(); syncPersonalAuthorFromEditor();
-          sourceStatus.textContent = '已收進批次暫存籃（共 ' + batchRecords.length + ' 筆）。';
-        } catch (e) { showErr(e.message); }
-      };
-
-      el('clear_batch_btn').onclick = function() {
-        batchRecords = []; localStorage.setItem(BATCH_KEY, '[]'); renderBatch();
-      };
-
-      el('export_batch_btn').onclick = function() {
-        if (batchRecords.length === 0) return;
-        var fmt = document.querySelector('input[name="batch_format"]:checked').value;
-        try {
-          if (fmt === 'mrk') {
-            downloadFile(batchRecords.map(function(r) { return r.mrk.split(LF).join(CRLF); }).join(CRLF + CRLF) + CRLF, 'nmc_batch.mrk', 'text/plain;charset=utf-8');
-          } else {
-            var chunks = batchRecords.map(function(r) { return buildMrc(parseMarcInput(r.mrk)); });
-            var merged = new Uint8Array(chunks.reduce(function(s, c) { return s + c.length; }, 0)), pos = 0;
-            chunks.forEach(function(c) { merged.set(c, pos); pos += c.length; });
-            downloadFile(merged, 'nmc_batch.mrc', 'application/marc');
-          }
-          updateStats(batchRecords.length);
-          batchStatus.textContent = '已成功匯出 ' + batchRecords.length + ' 筆合併檔案！';
-        } catch (e) { batchStatus.textContent = '匯出失敗：' + e.message; }
-      };
-
-      try { var saved = JSON.parse(localStorage.getItem(BATCH_KEY)); if (Array.isArray(saved)) batchRecords = saved; } catch (e) {}
-      renderBatch();
-      updateStats(0);
-      sourceStatus.textContent = '✅ 系統已就緒，可開始貼入書目。';
-    })();
+    setSelect.addEventListener("change", renderTable);
+    searchInput.addEventListener("input", renderTable);
+    renderTable();
   </script>
 </body>
 </html>
